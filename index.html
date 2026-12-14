@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nihongo Cards</title>
+<meta name="claude:search" content="A Japanese vocabulary flashcard app for phones. Import words from Excel, CSV, PDF or Word files, then swipe through big-type cards, tap to flip, and mark each one Again or Got it for spaced repetition. Shows kana readings and romaji, supports decks and audio. Also known as a flashcard slider or vocab trainer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nihongo Cards">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#f6f1e7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;900&family=Klee+One:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#1d1b18;--mute:#7a7367;--line:#e4dccb;--accent:#c8412b;--accent-ink:#fff;--good:#2f7d4f;--back:#1f2a44;--back-ink:#f6f1e7;--shadow:0 10px 30px rgba(60,40,10,.14);--jp:"Noto Serif JP","Hiragino Mincho ProN",serif;--nav:64px}
+@media (prefers-color-scheme:dark){:root{--bg:#16140f;--card:#221f19;--ink:#f1ebdd;--mute:#9c9482;--line:#383227;--accent:#e2644d;--accent-ink:#1a1008;--good:#5cc184;--back:#e9e1cf;--back-ink:#1d1b18;--shadow:0 10px 30px rgba(0,0,0,.5)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans JP",system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden;padding-top:env(safe-area-inset-top)}
+body.f-sans{--jp:"Noto Sans JP","Hiragino Sans",sans-serif}
+body.f-book{--jp:"Klee One","Noto Sans JP",serif}
+button{font-family:inherit}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* Phone-first layout refinements; preserve the existing app and its data model. */
+html,body{min-height:100%;overscroll-behavior:none}
+body{min-height:100svh;height:100dvh}
+@media(max-width:600px){
+  header{padding:calc(7px + env(safe-area-inset-top)) 12px 4px;min-height:48px}
+  .brand{font-size:18px}
+  main{width:100%;max-width:none}
+  .studybar{padding:6px 12px 5px;gap:6px}
+  .fixbar{padding:0 12px 5px}
+  .slider{margin-top:5px;min-height:0;touch-action:pan-x pan-y}
+  .slide{padding:3px 9px 7px}
+  .flip{min-height:0}
+  .face{border-radius:22px;padding:42px 12px 30px}
+  .ctrl{gap:10px;padding:2px 10px 6px}
+  .round{width:44px;height:44px}
+  .rate{gap:9px;padding:0 10px calc(9px + env(safe-area-inset-bottom))}
+  .rate button{height:52px;font-size:16px}
+  nav{padding-bottom:env(safe-area-inset-bottom)}
+  nav button{height:56px;font-size:11px}
+  .panel{padding-left:12px;padding-right:12px}
+  .bar{margin-left:12px;margin-right:12px}
+  select{max-width:44vw}
+}
+@media(orientation:landscape) and (max-height:520px){
+  header{padding-top:4px;padding-bottom:0}
+  nav button{height:46px}
+  .rate button{height:44px}
+  .face{padding-top:28px;padding-bottom:22px}
+}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 2px;max-width:680px;width:100%;margin:0 auto}
+.brand{font-family:"Noto Serif JP",serif;font-weight:900;font-size:20px}
+.brand span{color:var(--accent)}
+.sync{font-size:11px;color:var(--mute)}
+main{flex:1;display:flex;flex-direction:column;max-width:680px;width:100%;margin:0 auto;min-height:0}
+section{display:none;flex:1;flex-direction:column;min-height:0}
+section.on{display:flex}
+nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;height:var(--nav);border:0;background:transparent;color:var(--mute);font:600 12px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+nav button b{font-size:21px;font-weight:400;line-height:1}
+nav button[aria-selected=true]{color:var(--accent)}
+.btn{border:0;background:var(--accent);color:var(--accent-ink);padding:14px 20px;border-radius:14px;font:600 16px Inter,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.note{font-size:13px;color:var(--mute);min-height:18px;line-height:1.45}
+select,input,textarea{font:500 16px "Noto Sans JP",Inter,sans-serif;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
+select{padding:9px 12px;font-size:14px;width:auto;max-width:48vw}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+</style>
+<header>
+  <div class="brand">日本語 <span>Cards</span></div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="sync" id="sync"></div><button class="chip" id="installBtn" hidden style="padding:6px 10px">Install app</button><button class="chip" id="helpBtn" aria-label="How to use" style="padding:6px 11px">?</button></div>
+</header>
+
+<div id="help" hidden style="position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center">
+  <div style="background:var(--bg);color:var(--ink);width:100%;max-width:680px;border-radius:24px 24px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));max-height:85dvh;overflow:auto;line-height:1.55;font-size:15px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:18px">How to use</b><button class="chip" id="helpClose">Close</button></div>
+    <p><b>Study:</b> you see the Japanese word. Say it, then <b>tap the card</b> to see the reading, romaji, meaning and example sentence. <b>Swipe</b> for the next card.</p>
+    <p><b>Again / Got it:</b> mark each card. “Got it” cards come back later (1, 3, 7, 14, 30 days). “Again” cards come back at the end of this session.</p>
+    <p><b>Add words:</b> <b>Import</b> an Excel, CSV, Word or PDF list, or use <b>Add</b> to type your own or let the computer pick new JLPT words for you.</p>
+    <p><b>Categories:</b> give words a category such as Greetings. Pick one in the dropdown at the top of Study to practise only that group.</p>
+    <p><b>Audio:</b> tap 🔊 to hear the word or the example sentence.</p>
+    <p class="note" id="themeNote"></p>
+    <p class="note">✨ buttons use Claude and count toward your Claude usage. Everything else is free.</p>
+  </div>
+</div>
+<main>
+<!-- ============ STUDY ============ -->
+<style>
+.studybar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px 6px}
+.studybar .l{display:flex;align-items:center;gap:8px;min-width:0}
+.fixbar{padding:0 16px 6px}
+.panel{display:none;padding:4px 16px 10px;gap:8px;flex-wrap:wrap}
+.panel.open{display:flex}
+.bar{height:4px;background:var(--line);margin:0 16px;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.slider{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0;margin-top:10px;overscroll-behavior-x:contain}
+.slider::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always;padding:4px 16px 10px;display:flex}
+.flip{flex:1;cursor:pointer;min-height:300px;position:relative;outline:none}
+.flip-in{position:absolute;inset:0}
+.flip.flipped .front{display:none}
+.flip.flipped .back{display:flex;animation:pop .28s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.face{position:absolute;inset:0;border-radius:28px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:44px 20px 36px;overflow:auto}
+.front{background:var(--card);border:1px solid var(--line)}
+.back{background:var(--back);color:var(--back-ink);display:none}
+.tag{position:absolute;top:16px;left:20px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.45}
+.spk{position:absolute;top:8px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:inherit;font-size:22px;cursor:pointer;opacity:.75}
+.jp{font-family:var(--jp);font-weight:700;line-height:1.15;word-break:keep-all;overflow-wrap:anywhere}
+.jp.xl{font-size:clamp(96px,34vw,170px)}
+.jp.l{font-size:clamp(70px,24vw,120px)}
+.jp.m{font-size:clamp(50px,16vw,84px)}
+.jp.s{font-size:clamp(34px,11vw,58px)}
+.kana{font-family:var(--jp);font-size:clamp(28px,8.5vw,44px);color:var(--accent);margin-top:14px;font-weight:600}
+.back .kana{color:inherit;opacity:.95;margin-top:0}
+.back .romaji{opacity:.8;margin-bottom:4px}
+.romaji{font-size:clamp(18px,5vw,24px);margin-top:6px;letter-spacing:.04em;opacity:.7}
+.mean{font-size:clamp(30px,9vw,46px);font-weight:600;line-height:1.2;margin-top:18px}
+.mean.first{margin-top:0;font-size:clamp(34px,10vw,54px)}
+.exw{margin-top:18px;max-width:32ch;display:flex;flex-direction:column;align-items:center;gap:8px}
+.ex{font-family:var(--jp);font-size:20px;opacity:.9;line-height:1.55}
+.photo{max-width:72%;max-height:30vh;border-radius:18px;object-fit:cover;margin-top:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.photoRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#photoPrev{width:72px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.pic{font-size:clamp(56px,18vw,92px);line-height:1;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .chip{padding:7px 12px;font-size:12px}
+.dd{font-size:12px;color:var(--accent);margin-top:2px}
+.tag{max-width:calc(100% - 90px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.06em!important;opacity:.6!important}
+.exm{font-size:18px;opacity:.8;line-height:1.45}
+.exrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.back .jp{font-size:clamp(46px,15vw,72px)!important}
+.exspk{border:1px solid currentColor;background:transparent;color:inherit;opacity:.8;border-radius:999px;padding:8px 14px;font:500 13px Inter,sans-serif;cursor:pointer}
+.hint{position:absolute;bottom:12px;left:0;right:0;font-size:12px;opacity:.38}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:12px;padding:2px 16px 8px}
+.round{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer;display:grid;place-items:center}
+.round:disabled{opacity:.3}
+.pos{min-width:76px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.rate{display:flex;gap:12px;padding:0 16px 14px}
+.rate button{flex:1;height:58px;border-radius:16px;border:2px solid;font:700 17px Inter,sans-serif;cursor:pointer;background:transparent}
+.rate .again{color:var(--accent);border-color:var(--accent)}
+.rate .know{background:var(--good);border-color:var(--good);color:#fff}
+.rate button:disabled{opacity:.35}
+.empty{flex:1;flex-basis:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:30px;color:var(--mute);line-height:1.5}
+.empty .big{font-family:"Noto Serif JP",serif;font-size:64px;color:var(--ink)}
+.empty .btn{min-width:240px}
+.done .stat{font-size:15px;color:var(--ink)}
+</style>
+<section id="study" class="on">
+  <div class="studybar">
+    <div class="l"><select id="deckSel" aria-label="Deck"></select><span class="note" id="dueNote"></span></div>
+    <button class="chip" id="gear" aria-expanded="false">Options</button>
+  </div>
+  <div class="fixbar" id="fixBar" hidden><button class="chip" id="fixBtn"></button></div>
+  <div class="panel" id="panel">
+    <button class="chip" id="swapBtn" aria-pressed="false">Meaning first</button>
+    <button class="chip" id="shufBtn" aria-pressed="false">Shuffle</button>
+    <button class="chip" id="allBtn" aria-pressed="false">Study all (not just due)</button>
+    <button class="chip" id="rdBtn" aria-pressed="false">Reading + romaji on front</button>
+    <button class="chip" id="fontBtn">Font: Serif</button>
+  </div>
+  <div class="bar"><i id="barFill"></i></div>
+  <div class="slider" id="slider" tabindex="0" aria-label="Flashcards"></div>
+  <div class="ctrl" id="ctrl">
+    <button class="round" id="prev" aria-label="Previous card">‹</button>
+    <div class="pos" id="pos">0 / 0</div>
+    <button class="round" id="next" aria-label="Next card">›</button>
+  </div>
+  <div class="rate" id="rate">
+    <button class="again" id="againBtn">↻ Again</button>
+    <button class="know" id="knowBtn">✓ Got it</button>
+  </div>
+</section>
+
+<!-- ============ IMPORT ============ -->
+<style>
+#imp{padding:16px 16px 24px;overflow:auto;gap:14px}
+.drop{border:2px dashed var(--line);border-radius:20px;padding:26px 16px;text-align:center;background:var(--card)}
+.drop .big{font-size:40px}
+.drop h2{margin:6px 0 4px;font-size:18px}
+.drop p{margin:0 0 14px;color:var(--mute);font-size:14px;line-height:1.5}
+.how{font-size:13px;color:var(--mute);line-height:1.6;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.how code{font-family:ui-monospace,monospace;background:var(--bg);padding:1px 5px;border-radius:5px;color:var(--ink)}
+.pv{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.pv h3{margin:0 0 4px;font-size:16px}
+.pvrow{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+.pvrow:last-child{border:0}
+.pvrow .w{font-family:var(--jp);font-weight:700;font-size:20px;min-width:84px}
+.pvrow .d{font-size:13px;color:var(--mute);line-height:1.35}
+.pvrow .d em{color:var(--accent);font-style:normal}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.btnrow .btn{flex:1;min-width:140px}
+.prog{height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+</style>
+<section id="imp">
+  <h2 class="h">Import words</h2>
+  <p class="sub">Choose an Excel, CSV, Word or PDF file. Cards are made for you.</p>
+  <input id="file" type="file" accept=".xlsx,.xls,.csv,.txt,.docx,.pdf,.tsv" multiple hidden>
+  <button class="btn" id="pick">Choose file</button>
+  <p class="sub">Columns: word, reading, romaji, meaning, example, example meaning, category. Only word and meaning are needed.</p>
+  <div class="links"><button class="lnk" id="tplBtn">Download template</button><button class="lnk" id="pasteToggle">Paste text</button></div>
+  <div id="pasteBox" hidden><textarea id="pasteText" rows="6" placeholder="勉強 - べんきょう - study"></textarea><button class="btn" id="pasteGo" style="margin-top:8px;width:100%">Read text</button></div>
+  <div class="note" id="impNote"></div>
+  <div class="prog" id="impProg" hidden><i id="impProgFill"></i></div>
+  <div class="pv" id="pv" hidden>
+    <h3 id="pvTitle"></h3>
+    <div class="note" id="pvSub"></div>
+    <div id="pvList"></div>
+    <label class="fld" style="margin-top:12px">Category<input id="deckName" placeholder="e.g. Greetings"></label>
+    <div class="chips" id="chipsImp" style="margin-top:8px"></div>
+    <button class="btn" id="goImport" style="margin-top:12px;width:100%">Import cards</button>
+    <div class="links" style="margin-top:6px"><button class="lnk" id="aiFill" hidden>✨ Fill missing details with Claude</button><button class="lnk" id="aiParse" hidden>✨ Re-read file with Claude</button></div>
+  </div>
+</section>
+
+<!-- ============ ADD ============ -->
+<style>
+#add{padding:16px;overflow:auto}
+.seg{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:16px}
+.seg button{flex:1;border:0;background:transparent;color:var(--mute);padding:12px 6px;border-radius:10px;font:600 14px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#auto{display:flex;flex-direction:column;gap:14px}
+#auto select{width:100%;max-width:none;padding:13px 14px;font-size:16px}
+#auto .lead{font-size:14px;color:var(--mute);line-height:1.5;margin:0}
+.added{display:flex;flex-wrap:wrap;gap:8px}
+.added span{font-family:var(--jp);font-weight:700;font-size:18px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+form{display:flex;flex-direction:column;gap:14px}
+label{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.04em;text-transform:uppercase;display:flex;flex-direction:column;gap:6px}
+label small{text-transform:none;font-weight:400;letter-spacing:0}
+textarea{resize:vertical;min-height:64px}
+.row{display:flex;gap:10px}
+</style>
+<section id="add">
+  <div class="seg"><button id="segMe" aria-pressed="true">✍ Add by myself</button><button id="segAuto" aria-pressed="false">✨ Add by computer</button></div>
+  <form id="form" autocomplete="off">
+    <label>Word <small>(kanji / kana)</small><input id="fWord" required lang="ja" placeholder="勉強"></label>
+    <label>Reading <small>(hiragana)</small><input id="fRead" lang="ja" placeholder="べんきょう"></label>
+    <label>Romaji <small>(auto-filled from the reading if empty)</small><input id="fRom" placeholder="benkyou"></label>
+    <label>Meaning<input id="fMean" required placeholder="study"></label>
+    <label>Category / deck <small>(group your words, e.g. Greetings)</small><input id="fDeck" placeholder="e.g. Greetings" list="deckList"></label>
+    <div class="chips" id="chipsAdd"></div>
+    <datalist id="deckList"></datalist>
+    <label>Example sentence <small>(optional)</small><textarea id="fEx" lang="ja" placeholder="毎日日本語を勉強します。"></textarea></label>
+    <label>Example meaning <small>(English, shown under the sentence)</small><input id="fExM" placeholder="I study Japanese every day."></label>
+    <label>Picture <small>(an emoji, optional)</small><input id="fPic" placeholder="💧"></label>
+    <label>Photo <small>(optional, from your phone, shown on the back)</small></label>
+    <div class="photoRow"><input id="fPhoto" type="file" accept="image/*" hidden><button type="button" class="chip" id="photoPick">📷 Choose photo</button><img id="photoPrev" alt="" hidden><button type="button" class="chip" id="photoDel" hidden>Remove</button></div>
+    <div class="row"><button class="btn" type="submit" id="saveBtn" style="flex:1">Add card</button><button class="btn ghost" type="button" id="cancelEdit" hidden>Cancel</button></div>
+    <div class="note" id="note"></div>
+  </form>
+  <div id="auto" hidden>
+    <p class="lead">Claude picks new JLPT words for you, with readings, romaji, meanings and an example sentence with its English meaning. It never repeats a word you've had before, even if you deleted it.</p>
+    <label>Level<select id="gLevel"><option>N5</option><option>N4</option><option>N3</option><option>N2</option><option>N1</option></select></label>
+    <label>Type of words<select id="gKind"><option value="mixed">Mixed (kanji and kana)</option><option value="kanji">Kanji words only</option><option value="kana">Kana only (no kanji)</option></select></label>
+    <label>How many<select id="gCount"><option>10</option><option>15</option><option>20</option><option>30</option></select></label>
+    <label>Topic <small>(optional: food, travel, work, family…)</small><input id="gTopic" placeholder="Any topic"></label>
+    <button class="btn" id="genBtn">Get new words</button>
+    <div class="prog" id="genProg" hidden><i style="width:100%;animation:none"></i></div>
+    <div class="note" id="genNote"></div>
+    <div class="added" id="genOut"></div>
+    <button class="btn ghost" id="genStudy" hidden>Study these now</button>
+  </div>
+</section>
+
+<!-- ============ LIBRARY ============ -->
+<style>
+#lib{padding:14px 16px 24px;overflow:auto}
+.lrow{display:flex;gap:8px;margin-bottom:10px}
+.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item .t{flex:1;min-width:0}
+.item .w{font-family:var(--jp);font-weight:700;font-size:22px}
+.item .w small{font-family:"Noto Sans JP",sans-serif;font-weight:400;font-size:13px;color:var(--accent);margin-left:8px}
+.item .m{font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:9px 12px;font:500 13px Inter,sans-serif;cursor:pointer}
+.mini.del{color:var(--accent)}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+</style>
+<section id="pics">
+  <div class="btnrow"><button class="btn" id="upBtn">Upload images</button><button class="btn ghost" id="mixBtn">Shuffle images</button></div>
+  <input id="upFile" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+  <div class="prog" id="upProg" hidden><i id="upFill"></i></div>
+  <div class="note" id="picNote" aria-live="polite"></div>
+  <input id="picQ" type="search" placeholder="Search by file name">
+  <div class="links"><button class="lnk" id="selAll">Select all shown</button><button class="lnk" id="selDel" hidden></button></div>
+  <div class="grid" id="grid"></div>
+  <div class="links"><button class="lnk" id="bakBtn">Back up everything</button><button class="lnk" id="resBtn">Restore backup</button><input id="resFile" type="file" accept=".json" hidden></div>
+</section>
+<div id="view" hidden><img alt="Preview"></div>
+<section id="lib">
+  <div class="lrow"><input id="q" type="search" placeholder="Search words, readings, meanings"><select id="libDeck" aria-label="Deck filter"></select></div>
+  <div id="list"></div>
+  <div class="foot">
+    <button class="chip" id="exportBtn">Download backup (.csv)</button>
+    <button class="chip" id="aiLibBtn" hidden>✨ Fill missing readings, romaji &amp; sentence meanings</button>
+    <button class="chip" id="shufImgBtn">Shuffle card images</button>
+    <button class="chip" id="resetBtn">Reset progress</button>
+    <button class="chip" id="delDeckBtn">Delete this deck</button>
+  </div>
+  <div class="note" id="libNote" style="margin-top:10px"></div>
+</section>
+</main>
+
+<nav role="tablist">
+  <button role="tab" data-tab="study" aria-selected="true"><b>🎴</b>Study</button>
+  <button role="tab" data-tab="imp" aria-selected="false"><b>📥</b>Import</button>
+  <button role="tab" data-tab="add" aria-selected="false"><b>＋</b>Add</button>
+  <button role="tab" data-tab="pics" aria-selected="false">Images</button>
+  <button role="tab" data-tab="lib" aria-selected="false"><b>☰</b><span id="libLabel">Words</span></button>
+</nav>
+
+<style>
+/* ---- simple, minimal look ---- */
+:root{--bg:#fbfaf7;--line:#e7e4dc}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--card:#1b1b1b;--line:#2c2c2c}}
+header{padding:12px 18px 2px}
+.brand{font-weight:700}
+nav{border-top:1px solid var(--line)}
+nav b{display:none}
+nav button{height:52px;font-size:14px;font-weight:600;border-top:2px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);border-top-color:var(--accent)}
+.chip{border:0;background:transparent;color:var(--mute);padding:6px 8px;border-radius:8px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.panel .chip{border:1px solid var(--line);color:var(--ink)}
+.panel .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips .chip{border:1px solid var(--line);color:var(--ink)}
+select{border:0;background:transparent;font-weight:700;font-size:16px;padding:6px 0;color:var(--ink)}
+#auto select,#lib select{border:1px solid var(--line);background:var(--card);padding:12px;border-radius:10px;font-weight:500}
+.bar{height:2px;margin:0 16px}
+.slider{margin-top:8px}
+.face{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.5);border:0;box-shadow:none;border-radius:20px;background-color:#222}
+.face.front,.face.back{color:#fff}
+.kana{color:#ffe4dd}
+.back .kana,.back .romaji{color:#fff}
+.tag{opacity:.85!important;letter-spacing:.04em!important;text-transform:none!important;font-size:12px}
+.hint{opacity:.7}
+.spk{top:6px;right:8px;width:46px;height:46px;border:0;background:transparent;color:#fff;opacity:.95;display:grid;place-items:center;padding:0;border-radius:8px}
+.exspk{display:inline-flex;align-items:center;gap:6px;border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:8px 12px;opacity:1;font:600 13px Inter,sans-serif}
+.exspk svg{width:18px;height:18px}
+.ex,.exm,.romaji,.mean{color:#fff}
+.round{border:0;background:transparent;font-size:30px;width:44px;height:44px;color:var(--ink)}
+.rate button{height:52px;border-radius:12px;border-width:1.5px;font-size:16px}
+.rate .know{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.rate .again{color:var(--ink);border-color:var(--line)}
+.btn{border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink)}
+#imp{padding:20px 18px 24px;gap:12px}
+#imp .h{margin:0;font-size:22px}
+#imp .sub{margin:0;color:var(--mute);font-size:14px;line-height:1.5}
+.links{display:flex;gap:18px}
+.lnk{border:0;background:none;color:var(--accent);font:600 14px Inter,sans-serif;padding:6px 0;cursor:pointer}
+.pv{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0 0}
+.empty .big{font-weight:400}
+.item .w{font-weight:600}
+</style>
+<style>
+/* ---- image + glass panel ---- */
+.face{justify-content:flex-end!important;padding:52px 12px 12px!important;text-shadow:none;background-color:#222;overflow:hidden}
+.gp{background:rgba(var(--tint,20,20,30),var(--pa,.62));-webkit-backdrop-filter:blur(12px) saturate(1.25);backdrop-filter:blur(12px) saturate(1.25);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:16px 18px;max-width:100%;max-height:80%;overflow:auto;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.face .jp{white-space:nowrap;font-size:clamp(52px,15vw,80px)!important;line-height:1.15;max-width:100%}
+.face .jp.vert{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.06em;line-height:1.1}
+.kana{color:var(--acc,#ffe4dd)!important;margin-top:8px}
+.back .kana{color:var(--acc,#fff)!important}
+.mean{margin-top:10px}
+.tag{left:14px!important;top:14px!important;background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:999px;padding:5px 11px;opacity:1!important;max-width:calc(100% - 84px)}
+.hint{position:static!important;margin-top:10px;opacity:.75;font-size:12px}
+.spk{filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+.exw{margin-top:12px}
+.exspk{background:rgba(255,255,255,.18)}
+</style>
+<style>
+:root,:root:root{color-scheme:dark;--bg:#0e1016;--card:#171a23;--ink:#eceae4;--mute:#9297a6;--line:#282c38;--accent:#e8836f;--accent-ink:#171a23;--back:#171a23;--back-ink:#eceae4}
+.face{justify-content:center!important;padding:56px 22px 26px!important;background-size:cover}
+.gp{box-shadow:none!important;background:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;margin:auto 0;max-height:100%!important;text-shadow:0 1px 3px #000,0 2px 18px rgba(0,0,0,.9)}
+.jp{font-weight:600}
+.flip.flipped .back{animation:turn .35s ease-out}
+@keyframes turn{from{transform:perspective(900px) rotateY(70deg);opacity:.3}to{transform:none;opacity:1}}
+.slide{content-visibility:auto}
+.slider.swap{animation:fade .5s}@keyframes fade{from{opacity:.15}}
+nav button{min-width:0}
+#pics{padding:16px;overflow:auto;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.thumb{position:relative;aspect-ratio:3/4}.thumb img{width:100%;height:100%;object-fit:cover;border-radius:10px;cursor:pointer}
+.thumb input{position:absolute;top:6px;left:6px;width:22px;height:22px;padding:0;accent-color:var(--accent)}
+#view{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}#view img{max-width:94%;max-height:90%}
+</style>
+<script>
+(function(){
+"use strict";
+var KEY="nihongo-cards-v2", OLDKEY="nihongo-cards-v1", PREFKEY="nihongo-cards-prefs2";
+var DAY=86400000, INTERVALS=[0,1,3,7,14,30];
+var cards=[], order=[], idx=0, editingId=null, session={known:0,again:0};
+var prefs={meaningFirst:false,shuffle:false,all:false,helpFront:false,font:"serif",deck:"__all"};
+var db=null, uid=null, cloudReady=false, pending=0, wq=Promise.resolve();
+var seen={}, SEENKEY="nihongo-seen-v1";
+/* Image sets: set 1 = 13 images. When you send a new set, it is appended here (old cards keep their image). */
+var THEME_SETS=[{"set":1,"count":13},{"set":2,"count":10}];
+var THEMES=[{"id":"s1-01","file":"themes/s1-01.jpg","pos":"center 18%","lum":0.59,"src":1,"tint":"34,37,37","acc":"#adebff"},{"id":"s1-02","file":"themes/s1-02.jpg","pos":"center 25%","lum":0.52,"src":2,"tint":"35,32,31","acc":"#ffcdad"},{"id":"s1-03","file":"themes/s1-03.jpg","pos":"center 20%","lum":0.75,"src":5,"tint":"44,44,46","acc":"#adb9ff"},{"id":"s1-04","file":"themes/s1-04.jpg","pos":"center 25%","lum":0.68,"src":9,"tint":"43,39,41","acc":"#ffadc3"},{"id":"s1-05","file":"themes/s1-05.jpg","pos":"center 30%","lum":0.71,"src":11,"tint":"47,41,38","acc":"#ffd1ad"},{"id":"s1-06","file":"themes/s1-06.jpg","pos":"center 25%","lum":0.69,"src":12,"tint":"42,40,42","acc":"#f1adff"},{"id":"s1-07","file":"themes/s1-07.jpg","pos":"center 22%","lum":0.79,"src":13,"tint":"49,46,45","acc":"#ffc0ad"},{"id":"s1-08","file":"themes/s1-08.jpg","pos":"center 30%","lum":0.59,"src":15,"tint":"40,34,33","acc":"#ffadbd"},{"id":"s1-09","file":"themes/s1-09.jpg","pos":"center 38%","lum":0.47,"src":16,"tint":"22,33,39","acc":"#addbff"},{"id":"s1-10","file":"themes/s1-10.jpg","pos":"center 20%","lum":0.62,"src":17,"tint":"39,37,38","acc":"#adcaff"},{"id":"s1-11","file":"themes/s1-11.jpg","pos":"center 40%","lum":0.62,"src":18,"tint":"38,39,31","acc":"#ebffad"},{"id":"s1-12","file":"themes/s1-12.jpg","pos":"center 25%","lum":0.58,"src":19,"tint":"40,34,30","acc":"#ffc1ad"},{"id":"s1-13","file":"themes/s1-13.jpg","pos":"center 35%","lum":0.45,"src":20,"tint":"28,30,24","acc":"#e1ffad"},{"id":"s2-01","file":"themes/s2-01.jpg","pos":"center 30%","lum":0.29,"tint":"26,19,15","acc":"#ffccad"},{"id":"s2-02","file":"themes/s2-02.jpg","pos":"center 50%","lum":0.5,"tint":"28,35,21","acc":"#f4ffad"},{"id":"s2-03","file":"themes/s2-03.jpg","pos":"center 35%","lum":0.47,"tint":"30,30,29","acc":"#fdffad"},{"id":"s2-04","file":"themes/s2-04.jpg","pos":"center 55%","lum":0.31,"tint":"26,21,17","acc":"#ffdbad"},{"id":"s2-05","file":"themes/s2-05.jpg","pos":"center 25%","lum":0.66,"tint":"50,36,32","acc":"#ffc3ad"},{"id":"s2-06","file":"themes/s2-06.jpg","pos":"center 25%","lum":0.53,"tint":"37,31,32","acc":"#ffadb5"},{"id":"s2-07","file":"themes/s2-07.jpg","pos":"center 30%","lum":0.36,"tint":"21,25,27","acc":"#adecff"},{"id":"s2-08","file":"themes/s2-08.jpg","pos":"center 25%","lum":0.45,"tint":"37,25,26","acc":"#ffadb3"},{"id":"s2-09","file":"themes/s2-09.jpg","pos":"center 40%","lum":0.81,"tint":"47,48,43","acc":"#faffad"},{"id":"s2-10","file":"themes/s2-10.jpg","pos":"center 25%","lum":0.5,"tint":"33,31,33","acc":"#ffaddf"}];
+var THEME_VER=2, TVKEY="nihongo-themever", metaTV=0;
+function dealThemes(){
+  var ids=THEMES.map(function(t){return t.id}), pool=[];
+  while(pool.length<cards.length) pool=pool.concat(shuffleArr(ids.slice()));
+  shuffleArr(cards.slice()).forEach(function(c,i){c.th=pool[i]; cloudSet(c)});
+  saveLocal();
+}
+/* One-time re-deal so cards in older decks also get the newest images (once per account / device). */
+function maybeReroll(){
+  var done=Math.max(+lsGet(TVKEY)||0,metaTV||0);
+  if(!cards.length){return}
+  if(done>=THEME_VER) return;
+  dealThemes(); lsSet(TVKEY,String(THEME_VER)); metaTV=THEME_VER; rebuild(true); renderLib();
+}
+function hashStr(x){var h=0; for(var i=0;i<x.length;i++){h=(h*31+x.charCodeAt(i))|0} return Math.abs(h)}
+function themeById(id){for(var i=0;i<THEMES.length;i++) if(THEMES[i].id===id) return THEMES[i]; return null}
+function themeFor(c){return themeById(c.th)||THEMES[hashStr(c.id)%THEMES.length]}
+var cand=[], candRaw="", candName="";
+var $=function(id){return document.getElementById(id)};
+var slider=$("slider");
+function el(tag,cls,txt){var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e}
+
+/* ================= romaji ================= */
+var H={"あ":"a","い":"i","う":"u","え":"e","お":"o","か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko","が":"ga","ぎ":"gi","ぐ":"gu","げ":"ge","ご":"go","さ":"sa","し":"shi","す":"su","せ":"se","そ":"so","ざ":"za","じ":"ji","ず":"zu","ぜ":"ze","ぞ":"zo","た":"ta","ち":"chi","つ":"tsu","て":"te","と":"to","だ":"da","ぢ":"ji","づ":"zu","で":"de","ど":"do","な":"na","に":"ni","ぬ":"nu","ね":"ne","の":"no","は":"ha","ひ":"hi","ふ":"fu","へ":"he","ほ":"ho","ば":"ba","び":"bi","ぶ":"bu","べ":"be","ぼ":"bo","ぱ":"pa","ぴ":"pi","ぷ":"pu","ぺ":"pe","ぽ":"po","ま":"ma","み":"mi","む":"mu","め":"me","も":"mo","や":"ya","ゆ":"yu","よ":"yo","ら":"ra","り":"ri","る":"ru","れ":"re","ろ":"ro","わ":"wa","を":"o","ん":"n","ゔ":"vu","ぁ":"a","ぃ":"i","ぅ":"u","ぇ":"e","ぉ":"o"};
+var SMALL={"ゃ":"ya","ゅ":"yu","ょ":"yo"};
+function kata2hira(s){return s.replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-96)})}
+function kanaToRomaji(src){
+  var s=kata2hira(src||""), out="", geminate=false, i, ch, nx, r;
+  for(i=0;i<s.length;i++){
+    ch=s[i]; nx=s[i+1];
+    if(ch==="っ"){geminate=true;continue}
+    if(ch==="ー"){var m=out.match(/[aiueo]$/); if(m) out+=m[0]; continue}
+    if(/[\s・、。,]/.test(ch)){out+=" ";continue}
+    r=H[ch];
+    if(r===undefined){out+=ch;continue}
+    if(nx&&SMALL[nx]){
+      var base=r.slice(0,-1); var y=SMALL[nx];
+      if(r==="shi"||r==="chi"||r==="ji") r=r.slice(0,-1)+y.slice(1); else r=base+y;
+      i++;
+    } else if(nx&&/[ぃぇ]/.test(nx)&&/^[fvtd]|^ch|^sh|^j/.test(r)&&false){}
+    if(geminate){ r=(r[0]==="c"&&r[1]==="h")?"t"+r:r[0]+r; geminate=false }
+    out+=r;
+  }
+  return out.replace(/n(?=[aiueoy])/g,function(m,off,str){return m}).trim();
+}
+function romajiFromCard(word,reading){
+  if(reading && isKanaOnly(reading)) return kanaToRomaji(reading);
+  if(!reading && isKanaOnly(word)) return kanaToRomaji(word);
+  return "";
+}
+
+/* ================= text helpers ================= */
+function isJP(s){return /[぀-ヿ㐀-鿿ｦ-ﾟ]/.test(s)}
+function isKanaOnly(s){return !!s && /^[぀-ヿｦ-ﾟ\s・〜~ー]+$/.test(s)}
+var ROMV=/^(?:(?:[kgsztdnhbpmr]y|sh|ch|ts|j)?[aiueo]|[bcdfghjklmnprstwyz]?[aiueo]|n(?![aiueo])|[bcdfghjklmnprstwyz]{2}[aiueo]|[kgsztdnhbpmr]y?[aiueo])+$/;
+function plainRom(s){
+  return (s||"").toLowerCase().replace(/[āâ]/g,"a").replace(/[īî]/g,"i").replace(/[ūû]/g,"u").replace(/[ēê]/g,"e").replace(/[ōô]/g,"o")
+    .replace(/[^a-z]/g,"").replace(/ou/g,"o").replace(/oo/g,"o").replace(/uu/g,"u").replace(/aa/g,"a").replace(/ii/g,"i").replace(/ee/g,"e");
+}
+function romajiValid(s){
+  var p=(s||"").toLowerCase().replace(/[āâ]/g,"a").replace(/[īî]/g,"i").replace(/[ūû]/g,"u").replace(/[ēê]/g,"e").replace(/[ōô]/g,"o").replace(/[\s\-'’.]/g,"");
+  return p.length>0 && /^[a-z]+$/.test(p) && ROMV.test(p);
+}
+function clean(s){return String(s==null?"":s).replace(/[​﻿]/g,"").replace(/\s+/g," ").trim()}
+
+var HEAD={
+  word:/^(word|vocab|vocabulary|japanese|kanji|term|jp|単語|日本語|言葉)$/i,
+  reading:/^(reading|kana|hiragana|furigana|yomi|読み|ひらがな|よみ)$/i,
+  romaji:/^(romaji|roman|romanji|romanization|ローマ字)$/i,
+  meaning:/^(meaning|meanings|english|translation|definition|hindi|gloss|意味|eng)$/i,
+  example:/^(example|examples|sentence|例文|例)$/i,
+  exMeaning:/^(example meaning|example translation|example english|sentence meaning|sentence translation|sentence english|translation of example|例文訳|例文の意味)$/i,
+  pic:/^(emoji|picture|icon)$/i,
+  deck:/^(deck|category|lesson|chapter|unit|group|level|jlpt|topic|set)$/i
+};
+function detectHeader(cells){
+  var map={}, hits=0;
+  cells.forEach(function(c,i){
+    var t=clean(c);
+    for(var k in HEAD){ if(HEAD[k].test(t) && map[k]===undefined){map[k]=i;hits++;break} }
+  });
+  return hits>=2 && (map.word!==undefined||map.meaning!==undefined) ? map : null;
+}
+
+function classify(cells){
+  var o={word:"",reading:"",romaji:"",meaning:"",example:"",exMeaning:"",deck:""}, lat=[], i, c;
+  cells=cells.map(clean).filter(Boolean);
+  for(i=0;i<cells.length;i++){
+    c=cells[i];
+    if(isJP(c)){
+      if(!o.word) o.word=c;
+      else if(!o.reading && isKanaOnly(c) && c.length<=Math.max(30,o.word.length*4)) o.reading=c;
+      else if(!o.example && c.length>o.word.length+4) o.example=c;
+      else if(!o.reading && isKanaOnly(c)) o.reading=c;
+    } else lat.push(c);
+  }
+  if(o.example && lat.length>=2){ var lastL=lat[lat.length-1]; if(/[.!?]$/.test(lastL)||lastL.split(" ").length>=5) o.exMeaning=lat.pop() }
+  if(lat.length>=2){
+    var a=lat[0], b=lat[1];
+    if(romajiValid(a) && !romajiValid(b)){o.romaji=a; o.meaning=lat.slice(1).join("; ")}
+    else if(romajiValid(b) && !romajiValid(a)){o.romaji=b; o.meaning=[a].concat(lat.slice(2)).join("; ")}
+    else {o.romaji=a; o.meaning=lat.slice(1).join("; ")}
+  } else if(lat.length===1) o.meaning=lat[0];
+  return o;
+}
+
+function splitCells(line){
+  line=line.replace(/　/g," ").trim();
+  if(!line) return [];
+  var cells;
+  if(line.indexOf("\t")>=0) cells=line.split(/\t+/);
+  else if(line.indexOf("|")>=0) cells=line.split("|");
+  else if(/\s[-–—:=]\s|[：＝]/.test(line)) cells=line.split(/\s+[-–—:=]\s+|\s*[：＝]\s*/);
+  else if(/[,;，、]/.test(line) && line.split(/[,;，]/).length>=2 && line.split(/[,;，]/).every(function(p){return p.trim().length>0}) && isJP(line)) cells=line.split(/[,;，]/);
+  else if(/\s{2,}/.test(line)) cells=line.split(/\s{2,}/);
+  else cells=[line];
+  cells=cells.map(clean).filter(Boolean);
+  if(cells.length>=2) return cells;
+  return spaceSplit(line);
+}
+/* "勉強 べんきょう benkyou study" -> cells, using JP/latin boundaries and the reading to find the romaji */
+function spaceSplit(line){
+  var toks=line.split(/\s+/).filter(Boolean), groups=[], cur=null, t;
+  for(var i=0;i<toks.length;i++){
+    t=toks[i]; var jp=isJP(t);
+    if(cur && cur.jp===jp) cur.toks.push(t); else {cur={jp:jp,toks:[t]}; groups.push(cur)}
+  }
+  var cells=[];
+  groups.forEach(function(g,gi){
+    if(g.jp){ g.toks.forEach(function(t){cells.push(t)}); if(g.toks.length>1 && false){} return }
+    var prev=cells[cells.length-1];
+    if(prev && isKanaOnly(prev) && g.toks.length>1){
+      var target=plainRom(kanaToRomaji(prev)), acc="", n=0;
+      for(var k=0;k<g.toks.length;k++){
+        var nxt=acc+plainRom(g.toks[k]);
+        if(target.indexOf(nxt)===0){acc=nxt;n=k+1; if(acc===target) break} else break;
+      }
+      if(n>0 && acc===target){cells.push(g.toks.slice(0,n).join(" ")); if(n<g.toks.length) cells.push(g.toks.slice(n).join(" ")); return}
+    }
+    cells.push(g.toks.join(" "));
+  });
+  // merge: if JP groups were split into many tokens, keep first JP as word
+  return cells;
+}
+
+function rowsToCandidates(rows){
+  var out=[], map=null, started=false;
+  rows.forEach(function(r){
+    var cells=r.cells||splitCells(r.line||"");
+    if(!cells.length) return;
+    if(!started){started=true; var h=r.cells&&detectHeader(cells); if(h){map=h;return}}
+    var o;
+    if(map && r.cells){
+      var g=function(k){return map[k]===undefined?"":clean(cells[map[k]])};
+      o={word:g("word"),reading:g("reading"),romaji:g("romaji"),meaning:g("meaning"),example:g("example"),exMeaning:g("exMeaning"),pic:g("pic"),deck:g("deck")};
+      if(!o.word && !o.meaning) return;
+    } else o=classify(cells);
+    if(!o.word) return;
+    out.push(o);
+  });
+  return out;
+}
+
+/* ================= file reading ================= */
+var libs={};
+function loadScript(url){
+  if(libs[url]) return libs[url];
+  libs[url]=new Promise(function(res,rej){var s=document.createElement("script");s.src=url;s.onload=res;s.onerror=function(){delete libs[url];rej(new Error("Could not load a reading tool. Check your connection."))};document.head.appendChild(s)});
+  return libs[url];
+}
+async function readText(file){
+  var buf=await file.arrayBuffer(), txt=new TextDecoder("utf-8").decode(buf);
+  if(txt.indexOf(String.fromCharCode(65533))>=0){ try{txt=new TextDecoder("shift_jis").decode(buf)}catch(e){} }
+  return txt.replace(/^﻿/,"");
+}
+async function extract(file){
+  var name=file.name.toLowerCase(), rows=[], raw="";
+  if(/\.(xlsx|xls|csv|tsv)$/.test(name)){
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+    var wb;
+    if(/\.(csv|tsv)$/.test(name)) wb=XLSX.read(await readText(file),{type:"string"});
+    else wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
+    wb.SheetNames.forEach(function(sn){
+      var arr=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:""});
+      arr.forEach(function(r){var cells=r.map(clean); if(cells.some(Boolean)){rows.push({cells:cells}); raw+=cells.filter(Boolean).join("\t")+"\n"}});
+    });
+  } else if(/\.docx$/.test(name)){
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js");
+    var res=await mammoth.convertToHtml({arrayBuffer:await file.arrayBuffer()});
+    var doc=new DOMParser().parseFromString(res.value,"text/html");
+    Array.prototype.forEach.call(doc.body.children,function(n){
+      if(n.tagName==="TABLE"){
+        Array.prototype.forEach.call(n.querySelectorAll("tr"),function(tr){
+          var cells=Array.prototype.map.call(tr.children,function(td){return clean(td.textContent)});
+          if(cells.some(Boolean)){rows.push({cells:cells}); raw+=cells.join("\t")+"\n"}
+        });
+      } else {
+        var items=(n.tagName==="UL"||n.tagName==="OL")?Array.prototype.map.call(n.children,function(x){return x.textContent}):[n.textContent];
+        items.forEach(function(t){t.split(/\n/).forEach(function(l){l=clean(l); if(l){rows.push({line:l}); raw+=l+"\n"}})});
+      }
+    });
+  } else if(/\.pdf$/.test(name)){
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    var pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+    for(var p=1;p<=pdf.numPages;p++){
+      var tc=await (await pdf.getPage(p)).getTextContent(), lines={}, ys=[];
+      tc.items.forEach(function(it){
+        if(!it.str||!it.str.trim()) return;
+        var y=Math.round(it.transform[5]/4)*4; if(!lines[y]){lines[y]=[];ys.push(y)}
+        lines[y].push({x:it.transform[4],w:it.width||0,s:it.str});
+      });
+      ys.sort(function(a,b){return b-a}).forEach(function(y){
+        var its=lines[y].sort(function(a,b){return a.x-b.x}), s="", end=null;
+        its.forEach(function(it){
+          if(end!==null){var gap=it.x-end; s+= gap>14?"\t":(gap>1.5?" ":"")}
+          s+=it.s; end=it.x+it.w;
+        });
+        s=clean(s.replace(/\t/g,"\u0001")).replace(/\u0001/g,"\t");
+        if(s){rows.push({line:s}); raw+=s+"\n"}
+      });
+    }
+  } else {
+    var t=await readText(file);
+    t.split(/\r?\n/).forEach(function(l){l=l.trim(); if(l){rows.push({line:l}); raw+=l+"\n"}});
+  }
+  return {rows:rows,raw:raw};
+}
+
+/* ================= import UI ================= */
+function impNote(t){$("impNote").textContent=t||""}
+function progress(f){var p=$("impProg"); p.hidden=f==null; if(f!=null) $("impProgFill").style.width=Math.round(f*100)+"%"}
+function fillGaps(o){
+  if(!o.reading && isKanaOnly(o.word) && /[゠-ヿ]/.test(o.word)===false) o.reading="";
+  if(!o.romaji){var r=romajiFromCard(o.word,o.reading); if(r) o.romaji=r}
+  return o;
+}
+function showPreview(){
+  cand.forEach(fillGaps);
+  var n=cand.length; $("pv").hidden=false;
+  var noMean=cand.filter(function(c){return !c.meaning}).length;
+  var noRead=cand.filter(function(c){return !c.reading && !isKanaOnly(c.word)}).length;
+  $("pvTitle").textContent=n?("Found "+n+" word"+(n===1?"":"s")):"Nothing recognised";
+  $("pvSub").textContent=n?((noMean?noMean+" without a meaning. ":"")+(noRead?noRead+" kanji words without a reading. ":"")+(!noMean&&!noRead?"Looks complete.":"")):"I could not find word lists in that file. Try the Claude re-read button, or check the layout tips above.";
+  var list=$("pvList"); list.textContent="";
+  cand.slice(0,8).forEach(function(c){
+    var r=el("div","pvrow"); r.appendChild(el("div","w",c.word));
+    var d=el("div","d"); d.appendChild(document.createTextNode([c.reading,c.romaji].filter(Boolean).join(" · ")));
+    if(c.reading||c.romaji) d.appendChild(el("br"));
+    if(c.meaning) d.appendChild(document.createTextNode(c.meaning)); else d.appendChild(el("em","","no meaning yet"));
+    r.appendChild(d); list.appendChild(r);
+  });
+  if(n>8) list.appendChild(el("div","note","…and "+(n-8)+" more"));
+  $("goImport").disabled=!n; $("goImport").textContent=n?"Import "+n+" cards":"Import cards";
+  $("aiFill").hidden=!(sampleOK&&n&&cand.some(needs)); $("aiParse").hidden=!(sampleOK&&candRaw);
+  $("deckName").value=$("deckName").value||candName||"My words";
+}
+async function handleFiles(files){
+  if(!files||!files.length) return;
+  cand=[]; candRaw=""; var names=[];
+  impNote("Reading…"); progress(.1); $("pv").hidden=true;
+  try{
+    for(var i=0;i<files.length;i++){
+      var f=files[i]; names.push(f.name.replace(/\.[^.]+$/,""));
+      impNote("Reading "+f.name+"…");
+      var ex=await extract(f); candRaw+=ex.raw+"\n";
+      cand=cand.concat(rowsToCandidates(ex.rows)); progress(.2+.8*(i+1)/files.length);
+    }
+    candName=names.join(", ").slice(0,40); $("deckName").value="";
+    impNote(""); progress(null); showPreview();
+  }catch(e){ progress(null); impNote("Couldn't read that file: "+(e&&e.message||e)+". Try saving it as .xlsx or .csv, or paste the text instead.") }
+}
+$("pick").onclick=function(){$("file").click()};
+$("file").onchange=function(){handleFiles(Array.prototype.slice.call(this.files)); this.value=""};
+$("pasteToggle").onclick=function(){var b=$("pasteBox"); b.hidden=!b.hidden};
+$("pasteGo").onclick=function(){
+  var t=$("pasteText").value; if(!t.trim()) return;
+  var rows=t.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean).map(function(l){return {line:l}});
+  candRaw=t; cand=rowsToCandidates(rows); candName="Pasted words"; $("deckName").value=""; showPreview();
+};
+$("tplBtn").onclick=async function(){
+  var csv="﻿word,reading,romaji,meaning,example,example meaning,deck\n勉強,べんきょう,benkyou,study,毎日日本語を勉強します。,I study Japanese every day.,N5 Lesson 1\n水,みず,mizu,water,水をください。,Please give me water.,N5 Lesson 1\n";
+  try{var d=await claude.use("downloads"); if(!d) throw 0; await d.save({filename:"vocab-template.csv",data:csv}); impNote("Template saved.")}
+  catch(e){ if(e&&e.code==="declined") return; impNote("Can't save files here. Make a sheet with columns: word, reading, romaji, meaning, example, deck.") }
+};
+$("goImport").onclick=function(){
+  var deck=canonDeck($("deckName").value), have={}, added=0, skipped=0;
+  cards.forEach(function(c){have[c.deck+"|"+c.word+"|"+c.meaning]=1});
+  cand.forEach(function(o,i){
+    var d=o.deck?canonDeck(o.deck):deck, key=d+"|"+o.word+"|"+o.meaning;
+    if(have[key]){skipped++;return} have[key]=1;
+    var c=normalize({id:newId(),created:Date.now()+i,th:pickTheme(),word:o.word,reading:o.reading,romaji:o.romaji,meaning:o.meaning||"(add meaning)",example:o.example,exMeaning:o.exMeaning,pic:o.pic,deck:d});
+    cards.push(c); cloudSet(c); added++;
+  });
+  saveSeen(); saveLocal(); $("pv").hidden=true; cand=[];
+  impNote("Imported "+added+" cards"+(skipped?" ("+skipped+" duplicates skipped)":"")+". Opening your deck…");
+  prefs.deck=deck; savePrefs(); rebuild(false); renderLib();
+  setTimeout(function(){impNote("");showTab("study")},900);
+};
+
+/* ----- Claude helpers (optional) ----- */
+var sampleFn=null, sampleOK=false;
+async function getSample(){ if(sampleFn) return sampleFn; try{sampleFn=await claude.use("sample")}catch(e){} return sampleFn }
+if(window.claude) claude.use("sample").then(function(s){ if(s){sampleFn=s; sampleOK=true; $("aiLibBtn").hidden=false; updateFixBar(); if(!$("pv").hidden) showPreview()} }).catch(function(){});
+function needs(c){return !c.meaning || (!c.reading&&!isKanaOnly(c.word)) || !c.romaji || (c.example&&!c.exMeaning) || !c.pt}
+async function enrich(list,note){
+  var s=await getSample(); if(!s) return [];
+  var need=[]; list.forEach(function(c,i){if(needs(c)) need.push(i)});
+  var changed={};
+  for(var b=0;b<need.length;b+=25){
+    var batch=need.slice(b,b+25).map(function(i){var c=list[i];return {i:i,word:c.word,reading:c.reading,romaji:c.romaji,meaning:c.meaning,example:c.example,exMeaning:c.exMeaning}});
+    note("Claude is working… "+Math.min(b+25,need.length)+"/"+need.length, b/need.length);
+    var res=await s.json("You help a learner of Japanese. For each entry fill ONLY the empty fields: reading (hiragana/katakana), romaji (Hepburn, lowercase, no macrons, long vowels written ou/uu/aa), meaning (short common English), exMeaning (natural English translation of the example sentence, only if an example exists), and pic (ONE emoji that clearly shows the word when it is a concrete thing such as an object, animal, food, place, person or simple action; otherwise an empty string). Never change a field that already has a value. Return ONLY a JSON array of {\"i\":number,\"reading\":string,\"romaji\":string,\"meaning\":string,\"exMeaning\":string,\"pic\":string} for exactly these entries:\n"+JSON.stringify(batch));
+    (Array.isArray(res)?res:[]).forEach(function(r){
+      var c=list[r&&r.i]; if(!c) return;
+      ["reading","romaji","meaning","exMeaning","pic"].forEach(function(k){ if(!c[k]&&r[k]){c[k]=clean(r[k]);changed[r.i]=c} });
+      if(!c.pt){c.pt=1;changed[r.i]=c}
+      if(!c.romaji){var rr=romajiFromCard(c.word,c.reading); if(rr){c.romaji=rr;changed[r.i]=c}}
+    });
+  }
+  return Object.keys(changed).map(function(k){return changed[k]});
+}
+$("aiFill").onclick=async function(){
+  $("aiFill").disabled=true;
+  try{
+    var ch=await enrich(cand,function(t,f){impNote(t);progress(f)});
+    progress(null); impNote("Claude filled in "+ch.length+" entries. Check them in your deck later.");
+  }catch(e){progress(null); impNote("Claude couldn't finish that ("+(e&&e.message||"error")+"). Your list is unchanged.")}
+  $("aiFill").disabled=false; showPreview();
+};
+$("aiLibBtn").onclick=async function(){
+  var dk=$("libDeck").value, list=cards.filter(function(c){return dk==="__all"||c.deck===dk}).filter(needs);
+  if(!list.length){$("libNote").textContent="Nothing is missing in this view."; return}
+  $("aiLibBtn").disabled=true;
+  try{
+    var ch=await enrich(list,function(t){$("libNote").textContent=t});
+    ch.forEach(function(c){cloudSet(c)}); saveLocal(); rebuild(true); renderLib();
+    $("libNote").textContent="Claude filled in "+ch.length+" cards.";
+  }catch(e){$("libNote").textContent="Claude couldn't finish that ("+(e&&e.message||"error")+"). Anything already filled was kept."; saveLocal(); rebuild(true); renderLib()}
+  $("aiLibBtn").disabled=false;
+};
+$("aiParse").onclick=async function(){
+  var s=await getSample(); if(!s||!candRaw) return;
+  $("aiParse").disabled=true; var chunks=[], buf="", lines=candRaw.split("\n");
+  lines.forEach(function(l){ if((buf+l).length>4500){chunks.push(buf);buf=""} buf+=l+"\n" }); if(buf.trim()) chunks.push(buf);
+  var all=[];
+  try{
+    for(var k=0;k<chunks.length;k++){
+      impNote("Claude is reading part "+(k+1)+" of "+chunks.length+"…"); progress(k/chunks.length);
+      var res=await s.json("Extract the Japanese vocabulary entries from this text (it came from a PDF, Word or spreadsheet file and may be messy). For each entry return word (as written, kanji or kana), reading (hiragana or katakana, fill it in if missing), romaji (Hepburn, lowercase, no macrons), meaning (short English; keep the file's own meaning if present) example (only if the text has one, else empty string) and exMeaning (natural English translation of the example, write it whenever there is an example). Ignore headings, page numbers and anything that isn't vocabulary. Return ONLY a JSON array of {\"word\",\"reading\",\"romaji\",\"meaning\",\"example\",\"exMeaning\"}.\nTEXT:\n"+chunks[k]);
+      if(Array.isArray(res)) res.forEach(function(r){ if(r&&r.word) all.push({word:clean(r.word),reading:clean(r.reading),romaji:clean(r.romaji),meaning:clean(r.meaning),example:clean(r.example),exMeaning:clean(r.exMeaning),deck:""}) });
+    }
+    if(all.length){cand=all; impNote("Claude found "+all.length+" entries.")} else impNote("Claude didn't find vocabulary in that text. Your earlier result is kept.");
+    progress(null);
+  }catch(e){progress(null); impNote("Claude couldn't finish that ("+(e&&e.message||"error")+"). Your earlier result is kept.")}
+  $("aiParse").disabled=false; showPreview();
+};
+
+/* ================= storage ================= */
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){setSync("Device storage is full: remove some photos")}}
+function newId(){return "c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function normalize(c){
+  c.word=String(c.word||""); c.meaning=String(c.meaning||""); c.reading=String(c.reading||""); c.example=String(c.example||""); c.exMeaning=String(c.exMeaning||""); c.pic=String(c.pic||""); c.photo=String(c.photo||""); if(!themeById(c.th)) c.th=THEMES[hashStr(c.id)%THEMES.length].id; c.pt=c.pt?1:0;
+  c.deck=String(c.deck||"My words"); c.romaji=String(c.romaji||"")||romajiFromCard(c.word,c.reading);
+  c.box=+c.box||0; c.due=+c.due||0; c.created=+c.created||Date.now(); return c;
+}
+function loadLocal(){
+  var raw=lsGet(KEY)||lsGet(OLDKEY)||"[]";
+  try{var a=JSON.parse(raw); if(Array.isArray(a)) cards=a.filter(function(c){return c&&c.id&&c.word}).map(normalize)}catch(e){cards=[]}
+  try{Object.assign(prefs,JSON.parse(lsGet(PREFKEY)||lsGet("nihongo-cards-prefs")||"{}"))}catch(e){}
+  try{(JSON.parse(lsGet(SEENKEY)||"[]")).forEach(function(w){seen[w]=1})}catch(e){}
+  cards.forEach(function(c){seen[c.word]=1});
+}
+function saveLocal(){lsSet(KEY,JSON.stringify(cards))}
+function saveSeen(sync){ cards.forEach(function(c){seen[c.word]=1}); lsSet(SEENKEY,JSON.stringify(Object.keys(seen))); if(sync!==false) cloudSetMeta() }
+function cloudSetMeta(){ cloudOp(function(){return cloudCol().doc("_meta").set({id:"_meta",seen:Object.keys(seen),themeVer:Math.max(+lsGet(TVKEY)||0,metaTV||0)})}) }
+function savePrefs(){lsSet(PREFKEY,JSON.stringify(prefs))}
+function setSync(t){$("sync").textContent=t}
+function cloudCol(){return db.collection("data/users/"+uid)}
+function cloudOp(fn){
+  if(!cloudReady) return; pending++; setSync("Syncing…");
+  wq=wq.then(fn).catch(function(){}).then(function(){pending--; if(!pending) setSync("Synced")});
+}
+function cloudSet(c){cloudOp(function(){return cloudCol().doc(c.id).set(c)})}
+function cloudDel(id){cloudOp(function(){return cloudCol().doc(id).delete()})}
+
+async function initCloud(){
+  try{
+    var user=await claude.use("user"); db=await claude.use("db");
+    if(!user||!db){setSync("Saved on this device");maybeReroll();return}
+    uid=await user.id(); if(!uid){setSync("Saved on this device");maybeReroll();return}
+    var first=true, timer=setTimeout(function(){setSync("Saved on this device");maybeReroll()},10000);
+    cloudCol().onSnapshot(function(snap){
+      clearTimeout(timer);
+      if(snap.metadata&&snap.metadata.fromCache&&snap.docs.length===0) return;
+      if(pending) return;
+      var docs=snap.docs.map(function(d){return d.data()});
+      var remote=docs.filter(function(c){return c&&c.id&&c.word}).map(normalize);
+      var meta=docs.filter(function(c){return c&&c.seen})[0];
+      if(meta&&Array.isArray(meta.seen)) meta.seen.forEach(function(w){seen[w]=1});
+      if(first){
+        first=false; cloudReady=true;
+        var rm={}; remote.forEach(function(c){rm[c.id]=1});
+        var localOnly=cards.filter(function(c){return !rm[c.id]});
+        cards=remote.concat(localOnly);
+        localOnly.forEach(function(c){cloudSet(c)});
+        cards.forEach(function(c){seen[c.word]=1}); metaTV=(meta&&meta.themeVer)||0; maybeReroll(); cloudSetMeta();
+      } else { cards=remote; }
+      cards.forEach(function(c){seen[c.word]=1}); lsSet(SEENKEY,JSON.stringify(Object.keys(seen)));
+      migrateStarter();
+      cards.sort(function(a,b){return a.created-b.created});
+      saveLocal(); setSync("Synced"); rebuild(true); renderLib();
+    },function(){setSync("Saved on this device")});
+  }catch(e){setSync("Saved on this device");maybeReroll()}
+}
+
+/* ================= study ================= */
+var SUGGEST=["Greetings","Food & drink","Numbers","Family","Travel","Verbs","Adjectives","Daily life","School","Work","Places","Time & dates"];
+function fmtDate(ts){try{return new Date(ts).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}}
+function canonDeck(n){
+  n=clean(n)||"My words"; var low=n.toLowerCase();
+  for(var i=0;i<cards.length;i++) if(cards[i].deck.toLowerCase()===low) return cards[i].deck;
+  return n.charAt(0).toUpperCase()+n.slice(1);
+}
+function fillChips(boxId,inputId){
+  var box=$(boxId); if(!box) return; box.textContent="";
+  var names=Object.keys(decks()).sort();
+  var low=names.map(function(n){return n.toLowerCase()});
+  var list=names.slice(0,8).concat(SUGGEST.filter(function(x){return low.indexOf(x.toLowerCase())<0}).slice(0,8));
+  list.forEach(function(n){var b=el("button","chip",n); b.type="button"; b.onclick=function(){$(inputId).value=n}; box.appendChild(b)});
+}
+function decks(){var m={}; cards.forEach(function(c){m[c.deck]=(m[c.deck]||0)+1}); return m}
+function fillDeckSelects(){
+  var d=decks(), names=Object.keys(d).sort();
+  if(prefs.deck!=="__all"&&!d[prefs.deck]) prefs.deck="__all";
+  [$("deckSel"),$("libDeck")].forEach(function(sel,k){
+    var cur=k===0?prefs.deck:(sel.value||"__all"); sel.textContent="";
+    var o=el("option","","All categories ("+cards.length+")"); o.value="__all"; sel.appendChild(o);
+    names.forEach(function(n){var x=el("option","",n+" ("+d[n]+")"); x.value=n; sel.appendChild(x)});
+    sel.value=d[cur]||cur==="__all"?cur:"__all";
+  });
+  fillChips("chipsAdd","fDeck"); fillChips("chipsImp","deckName");
+  var dl=$("deckList"); dl.textContent=""; names.forEach(function(n){var o=document.createElement("option"); o.value=n; dl.appendChild(o)});
+}
+function pool(){
+  var now=Date.now();
+  return cards.filter(function(c){
+    if(prefs.deck!=="__all"&&c.deck!==prefs.deck) return false;
+    return prefs.all || c.due<=now;
+  });
+}
+function byId(id){for(var i=0;i<cards.length;i++) if(cards[i].id===id) return cards[i]}
+function shuffleArr(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function sizeClass(w){var n=w.length; return n<=2?"xl":n<=4?"l":n<=7?"m":"s"}
+
+function speak(c){speakText(c.reading||c.word,"ja-JP")}
+function speakText(t,lang){
+  lang=lang||"ja-JP";
+  try{
+    var u=new SpeechSynthesisUtterance(t); u.lang=lang; u.rate=lang==="ja-JP"?.85:.92;
+    var v=(speechSynthesis.getVoices()||[]).filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf(lang.slice(0,2).toLowerCase())===0})[0]; if(v) u.voice=v;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+var canSpeak=("speechSynthesis" in window);
+
+var SPK='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+function spkBtn(cls,label,fn){
+  var b=document.createElement("button"); b.type="button"; b.className=cls; b.innerHTML=SPK; b.setAttribute("aria-label",label||"Play sound");
+  if(label&&cls==="exspk"){var sp=document.createElement("span"); sp.textContent=label; b.appendChild(sp)}
+  b.addEventListener("click",function(e){e.stopPropagation();fn()}); return b;
+}
+function picEl(c){
+  if(c.photo){var i=document.createElement("img"); i.className="photo"; i.alt=c.meaning; i.src=c.photo; return i}
+  return c.pic?el("div","pic",c.pic):null;
+}
+function exBlock(c){
+  var w=el("div","exw"); w.appendChild(el("div","ex",c.example));
+  if(c.exMeaning) w.appendChild(el("div","exm",c.exMeaning));
+  if(canSpeak){
+    var row=el("div","exrow");
+    row.appendChild(spkBtn("exspk","Japanese",function(){speakText(c.example,"ja-JP")}));
+    if(c.exMeaning) row.appendChild(spkBtn("exspk","English",function(){speakText(c.exMeaning,"en-IN")}));
+    w.appendChild(row);
+  }
+  return w;
+}
+function face(kind,c){
+  var f=el("div","face "+kind), front=(kind==="front"), mf=prefs.meaningFirst, pe, th=themeFor(c);
+  f.dataset.card=c.id;
+  var pn=el("div","gp");
+  pn.style.setProperty("--tint",th.tint); pn.style.setProperty("--pa",(.58+.2*th.lum).toFixed(2)); pn.style.setProperty("--acc",th.acc);
+  f.appendChild(el("div","tag",c.deck+" · "+fmtDate(c.created)));
+  if(canSpeak && !(front&&mf)) f.appendChild(spkBtn("spk","Play pronunciation",function(){speak(c)}));
+  var hasKana=c.reading&&c.reading!==c.word;
+  if(front){
+    if(!mf){
+      pn.appendChild(el("div","jp",c.word));
+      if(prefs.helpFront){ if(hasKana) pn.appendChild(el("div","kana",c.reading)); if(c.romaji) pn.appendChild(el("div","romaji",c.romaji)) }
+    } else {
+      pe=picEl(c); if(pe) pn.appendChild(pe);
+      pn.appendChild(el("div","mean first",c.meaning));
+    }
+    pn.appendChild(el("div","hint","tap to flip · swipe for next"));
+  } else if(!mf){
+    pe=picEl(c); if(pe) pn.appendChild(pe);
+    if(hasKana) pn.appendChild(el("div","kana",c.reading));
+    if(c.romaji) pn.appendChild(el("div","romaji",c.romaji));
+    pn.appendChild(el("div","mean",c.meaning));
+    if(c.example) pn.appendChild(exBlock(c));
+  } else {
+    pn.appendChild(el("div","jp",c.word));
+    if(hasKana) pn.appendChild(el("div","kana",c.reading));
+    if(c.romaji) pn.appendChild(el("div","romaji",c.romaji));
+    if(c.example) pn.appendChild(exBlock(c));
+  }
+  f.appendChild(pn); return f;
+}
+/* A word always stays on one line. If it is too wide it is written vertically (same font size). */
+function fitWord(root){
+  Array.prototype.forEach.call(root.querySelectorAll(".jp"),function(j){
+    var fc=j.closest(".face"), pn=j.parentNode; if(!fc||!fc.clientWidth) return;
+    j.classList.remove("vert"); j.style.removeProperty("font-size");
+    if(j.scrollWidth>j.clientWidth+1){
+      j.classList.add("vert");
+      for(var k=0;k<3 && pn.scrollHeight>pn.clientHeight+1;k++){
+        var fs=parseFloat(getComputedStyle(j).fontSize); j.style.setProperty("font-size",Math.max(24,Math.floor(fs*pn.clientHeight/pn.scrollHeight-1))+"px","important");
+      }
+    }
+  });
+}
+function pickTheme(){
+  var cnt={}; THEMES.forEach(function(t){cnt[t.id]=0}); cards.forEach(function(c){if(cnt[c.th]!==undefined) cnt[c.th]++});
+  var min=Math.min.apply(null,THEMES.map(function(t){return cnt[t.id]}));
+  var pool=THEMES.filter(function(t){return cnt[t.id]===min});
+  var last=cards.length?cards[cards.length-1].th:null, p2=pool.filter(function(t){return t.id!==last}); if(p2.length) pool=p2;
+  return pool[Math.floor(Math.random()*pool.length)].id;
+}
+function addSlide(c){
+  var slide=el("div","slide"), fl=el("div","flip"); fl.tabIndex=0; fl.setAttribute("role","button"); fl.setAttribute("aria-label","Flip card");
+  var inn=el("div","flip-in"); inn.appendChild(face("front",c)); inn.appendChild(face("back",c)); fl.appendChild(inn);
+  fl.addEventListener("click",function(){fl.classList.toggle("flipped"); requestAnimationFrame(function(){fitWord(fl)})});
+  fl.addEventListener("keydown",function(ev){if(ev.key===" "||ev.key==="Enter"){ev.preventDefault();fl.classList.toggle("flipped"); requestAnimationFrame(function(){fitWord(fl)})}});
+  slide.appendChild(fl); slider.appendChild(slide); return slide;
+}
+function doneSlide(){
+  var s=el("div","slide"), e=el("div","empty done");
+  e.appendChild(el("div","big","🎉"));
+  e.appendChild(el("div","stat","Session finished\n"+session.known+" got it · "+session.again+" again"));
+  e.firstChild.nextSibling.style.whiteSpace="pre-line";
+  var b=el("button","btn","Study again"); b.onclick=function(){session={known:0,again:0}; rebuild(false)};
+  e.appendChild(b);
+  var g3=el("button","btn ghost","✨ Get new words"); g3.onclick=function(){showTab("add");setAddMode("auto")}; e.appendChild(g3);
+  s.appendChild(e); slider.appendChild(s);
+}
+
+function applyPrefsUI(){
+  $("swapBtn").setAttribute("aria-pressed",prefs.meaningFirst);
+  $("shufBtn").setAttribute("aria-pressed",prefs.shuffle);
+  $("allBtn").setAttribute("aria-pressed",prefs.all);
+  $("rdBtn").setAttribute("aria-pressed",prefs.helpFront);
+  $("fontBtn").textContent="Font: "+({serif:"Serif",sans:"Sans",book:"Textbook"})[prefs.font];
+  document.body.classList.toggle("f-sans",prefs.font==="sans");
+  document.body.classList.toggle("f-book",prefs.font==="book");
+}
+
+var hasDone=false;
+function rebuild(keepPos){
+  var curId=order[idx];
+  fillDeckSelects(); applyPrefsUI(); updateFixBar();
+  var p=pool(); order=p.map(function(c){return c.id});
+  if(prefs.shuffle) shuffleArr(order);
+  if(keepPos&&curId){var k=order.indexOf(curId); idx=k>=0?k:Math.min(idx,Math.max(order.length-1,0))} else idx=0;
+  slider.textContent=""; hasDone=false;
+  $("libLabel").textContent="Words"+(cards.length?" "+cards.length:"");
+  var dueNow=cards.filter(function(c){return (prefs.deck==="__all"||c.deck===prefs.deck)&&c.due<=Date.now()}).length;
+  $("dueNote").textContent=cards.length?(prefs.all?"all cards":dueNow+" due")+todayText():"";
+  var has=order.length>0;
+  $("ctrl").style.display=has?"flex":"none"; $("rate").style.display=has?"flex":"none";
+  autoAssign();
+  if(!has){
+    var e=el("div","empty");
+    if(!cards.length){
+      e.appendChild(el("div","big","空"));
+      e.appendChild(el("div","","No cards yet. Import your Excel, PDF or Word list, and the cards are made for you."));
+      var b=el("button","btn","Import a file"); b.onclick=function(){showTab("imp")};
+      var s=el("button","btn ghost","Add one word"); s.onclick=function(){showTab("add")};
+      var st=el("button","btn ghost","Try 8 starter words"); st.onclick=loadStarter;
+      var g=el("button","btn","✨ Get words for me"); g.onclick=function(){showTab("add");setAddMode("auto")};
+      e.appendChild(g); e.appendChild(b); e.appendChild(s); e.appendChild(st);
+    } else {
+      e.appendChild(el("div","big","✨"));
+      e.appendChild(el("div","","All caught up! Nothing is due in this deck right now."));
+      var a=el("button","btn","Study all cards anyway"); a.onclick=function(){prefs.all=true;savePrefs();rebuild(false)};
+      e.appendChild(a);
+      var g2=el("button","btn ghost","✨ Get new words"); g2.onclick=function(){showTab("add");setAddMode("auto")}; e.appendChild(g2);
+    }
+    slider.appendChild(e); slider.style.overflow="hidden"; updatePos(); return;
+  }
+  slider.style.overflow="";
+  order.forEach(function(id){var c=byId(id); if(c) addSlide(c)});
+  doneSlide(); hasDone=true;
+  requestAnimationFrame(function(){slider.scrollTo({left:idx*slider.clientWidth,behavior:"auto"}); updatePos(); fitWord(slider)});
+}
+function total(){return order.length+(hasDone?1:0)}
+function updatePos(){
+  paint();
+  var n=order.length, onDone=hasDone&&idx>=n;
+  $("pos").textContent=n?(onDone?"Done":(idx+1)+" / "+n):"0 / 0";
+  $("barFill").style.width=n?(Math.min(idx+(onDone?0:1),n)/n*100)+"%":"0";
+  $("prev").disabled=idx<=0; $("next").disabled=idx>=total()-1;
+  $("againBtn").disabled=onDone; $("knowBtn").disabled=onDone;
+}
+slider.addEventListener("scroll",function(){
+  var w=slider.clientWidth||1, i=Math.round(slider.scrollLeft/w);
+  if(i!==idx&&i>=0&&i<total()){
+    idx=i; updatePos();
+    Array.prototype.forEach.call(slider.querySelectorAll(".flip.flipped"),function(f){ if(f.parentNode!==slider.children[idx]) f.classList.remove("flipped") });
+  }
+},{passive:true});
+function go(d){var n=Math.max(0,Math.min(total()-1,idx+d)); slider.scrollTo({left:n*slider.clientWidth,behavior:"smooth"})}
+$("prev").onclick=function(){go(-1)}; $("next").onclick=function(){go(1)};
+document.addEventListener("keydown",function(e){
+  if(!$("study").classList.contains("on")) return;
+  var t=e.target&&e.target.tagName; if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT") return;
+  if(e.key==="ArrowRight") go(1); else if(e.key==="ArrowLeft") go(-1);
+});
+
+function rate(known){
+  if(idx>=order.length) return;
+  var c=byId(order[idx]); if(!c) return;
+  if(known){ c.box=Math.min(5,c.box+1); c.due=Date.now()+INTERVALS[c.box]*DAY; session.known++ }
+  else {
+    c.box=0; c.due=Date.now(); session.again++;
+    // show it again at the end of this session
+    order.push(c.id);
+    var done=hasDone?slider.lastElementChild:null; if(done) slider.removeChild(done);
+    addSlide(c); if(done) slider.appendChild(done);
+  }
+  saveLocal(); cloudSet(c); addStat(known); updatePos();
+  setTimeout(function(){go(1)},180);
+}
+$("knowBtn").onclick=function(){rate(true)}; $("againBtn").onclick=function(){rate(false)};
+
+$("gear").onclick=function(){var p=$("panel"); var o=!p.classList.contains("open"); p.classList.toggle("open",o); $("gear").setAttribute("aria-expanded",o)};
+$("swapBtn").onclick=function(){prefs.meaningFirst=!prefs.meaningFirst;savePrefs();rebuild(true)};
+$("shufBtn").onclick=function(){prefs.shuffle=!prefs.shuffle;savePrefs();rebuild(false)};
+$("allBtn").onclick=function(){prefs.all=!prefs.all;savePrefs();rebuild(false)};
+$("rdBtn").onclick=function(){prefs.helpFront=!prefs.helpFront;savePrefs();rebuild(true)};
+$("fontBtn").onclick=function(){prefs.font=({serif:"sans",sans:"book",book:"serif"})[prefs.font];savePrefs();applyPrefsUI()};
+$("deckSel").onchange=function(){prefs.deck=this.value;savePrefs();rebuild(false)};
+
+var STARTER=[["勉強","べんきょう","study","毎日日本語を勉強します。","I study Japanese every day."],["食べる","たべる","to eat","朝ごはんを食べる。","I eat breakfast."],["水","みず","water","水をください。","Water, please."],["友達","ともだち","friend","友達と映画を見た。","I watched a movie with a friend."],["学校","がっこう","school","学校に行きます。","I go to school."],["ありがとう","ありがとう","thank you","",""],["時間","じかん","time","時間がありません。","I don't have time."],["美しい","うつくしい","beautiful","美しい花ですね。","What a beautiful flower."]];
+function migrateStarter(){
+  var ch=false;
+  cards.forEach(function(c){ if(c.deck==="Starter"&&c.example&&!c.exMeaning){ STARTER.forEach(function(x){ if(x[0]===c.word&&x[4]){c.exMeaning=x[4];ch=true;cloudSet(c)} }) } });
+  if(ch) saveLocal();
+}
+function loadStarter(){
+  STARTER.forEach(function(s,i){var c=normalize({id:newId(),created:Date.now()+i,th:pickTheme(),word:s[0],reading:s[1],meaning:s[2],example:s[3],exMeaning:s[4],deck:"Starter"}); cards.push(c); cloudSet(c)});
+  saveSeen(); saveLocal(); prefs.deck="Starter"; savePrefs(); rebuild(false); renderLib();
+}
+
+/* ================= add / edit ================= */
+var curPhoto="", MAXPHOTOS=40;
+function setPhoto(d){curPhoto=d||""; $("photoPrev").hidden=!curPhoto; $("photoDel").hidden=!curPhoto; if(curPhoto) $("photoPrev").src=curPhoto; $("photoPick").textContent=curPhoto?"📷 Change photo":"📷 Choose photo"}
+function shrink(file){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){
+      var m=480, r=Math.min(1,m/Math.max(img.width,img.height)), cv=document.createElement("canvas");
+      cv.width=Math.round(img.width*r); cv.height=Math.round(img.height*r);
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(url);
+      res(cv.toDataURL("image/jpeg",.72));
+    };
+    img.onerror=function(){URL.revokeObjectURL(url); rej(new Error("unreadable"))};
+    img.src=url;
+  });
+}
+$("photoPick").onclick=function(){
+  var n=cards.filter(function(c){return c.photo&&c.id!==editingId}).length;
+  if(n>=MAXPHOTOS){$("note").textContent="You already have "+MAXPHOTOS+" cards with photos. Remove one first to keep the app fast."; return}
+  $("fPhoto").click();
+};
+$("fPhoto").onchange=async function(){
+  var f=this.files&&this.files[0]; this.value=""; if(!f) return;
+  try{setPhoto(await shrink(f)); $("note").textContent="Photo ready. It will be saved with the card."}
+  catch(e){$("note").textContent="Couldn't read that photo. Try a JPEG or PNG."}
+};
+$("photoDel").onclick=function(){setPhoto("")};
+function resetForm(){editingId=null; $("form").reset(); setPhoto(""); $("saveBtn").textContent="Add card"; $("cancelEdit").hidden=true}
+$("cancelEdit").onclick=function(){resetForm(); showTab("lib")};
+$("form").addEventListener("submit",function(e){
+  e.preventDefault();
+  var w=clean($("fWord").value), m=clean($("fMean").value); if(!w||!m) return;
+  var data={word:w,reading:clean($("fRead").value),romaji:clean($("fRom").value),meaning:m,example:clean($("fEx").value),exMeaning:clean($("fExM").value),pic:clean($("fPic").value),photo:curPhoto,deck:canonDeck($("fDeck").value)};
+  if(editingId){
+    var c=byId(editingId); if(c){Object.assign(c,data); normalize(c); saveLocal(); cloudSet(c)}
+    resetForm(); rebuild(true); renderLib(); showTab("lib");
+  } else {
+    var n=normalize(Object.assign({id:newId(),created:Date.now(),th:pickTheme()},data)); cards.push(n); saveSeen(); saveLocal(); cloudSet(n);
+    var d=data.deck; $("form").reset(); setPhoto(""); $("fDeck").value=d; $("fWord").focus();
+    $("note").textContent="Added “"+w+"”. "+cards.length+" cards in total.";
+    rebuild(true); renderLib();
+  }
+});
+
+/* ================= library ================= */
+function renderLib(){
+  fillDeckSelects();
+  var q=$("q").value.trim().toLowerCase(), dk=$("libDeck").value, list=$("list"); list.textContent="";
+  $("delDeckBtn").hidden=(dk==="__all");
+  var shown=cards.filter(function(c){return (dk==="__all"||c.deck===dk)&&(!q||(c.word+" "+c.reading+" "+c.romaji+" "+c.meaning).toLowerCase().indexOf(q)>=0)});
+  if(!shown.length){list.appendChild(el("div","note",cards.length?"No matches.":"Nothing here yet."));return}
+  shown.slice(0,300).forEach(function(c){
+    var it=el("div","item"), t=el("div","t");
+    var w=el("div","w",c.word); if(c.reading) w.appendChild(el("small","",c.reading));
+    t.appendChild(w); t.appendChild(el("div","m",(c.romaji?c.romaji+" · ":"")+c.meaning)); t.appendChild(el("div","dd",c.deck+" · "+fmtDate(c.created)));
+    var ed=el("button","mini","Edit"), del=el("button","mini del","Delete");
+    ed.onclick=function(){
+      editingId=c.id; $("fWord").value=c.word; $("fRead").value=c.reading; $("fRom").value=c.romaji; $("fMean").value=c.meaning; $("fDeck").value=c.deck; $("fEx").value=c.example; $("fExM").value=c.exMeaning||""; $("fPic").value=c.pic||""; setPhoto(c.photo||"");
+      $("saveBtn").textContent="Save changes"; $("cancelEdit").hidden=false; $("note").textContent=""; setAddMode("me"); showTab("add");
+    };
+    del.onclick=function(){
+      if(del.dataset.sure){cards=cards.filter(function(x){return x.id!==c.id}); saveLocal(); cloudDel(c.id); rebuild(true); renderLib()}
+      else{del.dataset.sure="1"; del.textContent="Sure?"; setTimeout(function(){del.dataset.sure="";del.textContent="Delete"},2500)}
+    };
+    it.appendChild(t); it.appendChild(ed); it.appendChild(del); list.appendChild(it);
+  });
+  if(shown.length>300) list.appendChild(el("div","note","Showing the first 300. Use search or a deck to narrow down."));
+}
+$("q").addEventListener("input",renderLib); $("libDeck").addEventListener("change",renderLib);
+$("delDeckBtn").onclick=function(){
+  var b=$("delDeckBtn"), dk=$("libDeck").value; if(dk==="__all") return;
+  if(!b.dataset.sure){b.dataset.sure="1"; b.textContent="Tap again to delete “"+dk+"”"; setTimeout(function(){b.dataset.sure="";b.textContent="Delete this deck"},3000); return}
+  b.dataset.sure=""; b.textContent="Delete this deck";
+  cards.filter(function(c){return c.deck===dk}).forEach(function(c){cloudDel(c.id)});
+  cards=cards.filter(function(c){return c.deck!==dk}); saveLocal(); prefs.deck="__all"; $("libDeck").value="__all"; rebuild(false); renderLib();
+};
+$("shufImgBtn").onclick=async function(){
+  $("libNote").textContent=await shuffleImages();
+};
+$("resetBtn").onclick=function(){
+  var b=$("resetBtn"); if(!b.dataset.sure){b.dataset.sure="1"; b.textContent="Tap again to confirm"; setTimeout(function(){b.dataset.sure="";b.textContent="Reset progress"},3000); return}
+  b.dataset.sure=""; b.textContent="Reset progress";
+  cards.forEach(function(c){c.box=0;c.due=0;cloudSet(c)}); saveLocal(); rebuild(false); $("libNote").textContent="Progress reset."
+};
+function csvEsc(s){s=String(s==null?"":s); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+$("exportBtn").onclick=async function(){
+  var csv="﻿word,reading,romaji,meaning,example,example meaning,emoji,category\n"+cards.map(function(c){return [c.word,c.reading,c.romaji,c.meaning,c.example,c.exMeaning,c.pic,c.deck].map(csvEsc).join(",")}).join("\n");
+  try{var d=await claude.use("downloads"); if(!d) throw 0; await d.save({filename:"nihongo-cards-backup.csv",data:csv}); $("libNote").textContent="Backup saved. You can re-import it any time from the Import tab."}
+  catch(e){ if(e&&e.code==="declined") return; $("libNote").textContent="Downloads aren't available in this view. Your cards are still saved to your account." }
+};
+
+/* ================= add by computer ================= */
+function setAddMode(m){
+  var auto=(m==="auto"); $("form").hidden=auto; $("auto").hidden=!auto;
+  $("segMe").setAttribute("aria-pressed",!auto); $("segAuto").setAttribute("aria-pressed",auto);
+}
+$("segMe").onclick=function(){setAddMode("me")}; $("segAuto").onclick=function(){setAddMode("auto")};
+function updateFixBar(){
+  var n=cards.filter(function(c){return c.example&&!c.exMeaning}).length;
+  $("fixBar").hidden=!(sampleOK&&n);
+  $("fixBtn").textContent="✨ Add English meanings to "+n+" example sentence"+(n===1?"":"s");
+}
+$("fixBtn").onclick=async function(){
+  var list=cards.filter(function(c){return c.example&&!c.exMeaning}); if(!list.length) return;
+  $("fixBtn").disabled=true;
+  try{ var ch=await enrich(list,function(t){$("fixBtn").textContent="✨ "+t}); ch.forEach(function(c){cloudSet(c)}); saveLocal(); rebuild(true) }catch(e){}
+  $("fixBtn").disabled=false; updateFixBar();
+};
+var KINDRULE={
+  kanji:"Every word MUST contain at least one kanji.",
+  kana:"Every word MUST be written only in hiragana or katakana, with no kanji at all.",
+  mixed:"Use a natural mix: roughly half the words with kanji and half written only in kana."
+};
+function kindOK(kind,w){ return kind==="kanji"?/[一-鿿]/.test(w):kind==="kana"?isKanaOnly(w):true }
+$("genBtn").onclick=async function(){
+  var note=$("genNote"), out=$("genOut"); out.textContent=""; $("genStudy").hidden=true;
+  var s=await getSample();
+  if(!s){note.textContent="Claude isn't available in this view, so computer-picked words can't be made here. You can still import a file or add words yourself."; return}
+  var level=$("gLevel").value, kind=$("gKind").value, n=+$("gCount").value, topic=clean($("gTopic").value);
+  var deck=canonDeck(topic?topic+" ("+level+")":"JLPT "+level), got=[], tries=0, taken={};
+  $("genBtn").disabled=true; $("genProg").hidden=false;
+  try{
+    while(got.length<n && tries<3){
+      tries++; var need=n-got.length;
+      note.textContent="Asking Claude for new "+level+" words"+(tries>1?" (round "+tries+")":"")+"… this takes 10–30 seconds.";
+      var avoid=Object.keys(seen).concat(got.map(function(g){return g.word})); avoid=avoid.slice(-700);
+      var prompt="Create Japanese vocabulary flashcards for a learner at JLPT "+level+" level. Give "+(need+4)+" different, common, useful words or short fixed expressions (not full sentences). "+KINDRULE[kind]+(topic?" Topic: "+topic+".":"")+
+        " Do NOT use any of these words, the learner already has them: "+JSON.stringify(avoid)+
+        ". For each word give: word (as normally written), reading (hiragana or katakana), romaji (Hepburn, lowercase, no macrons, long vowels written ou/uu/aa), meaning (short English), example (one simple natural Japanese sentence using the word, suited to "+level+"), exMeaning (natural English translation of the example sentence), pic (ONE emoji that clearly shows the word if it is a concrete thing such as an object, animal, food, place or simple action, otherwise an empty string). Return ONLY a JSON array of objects with keys word, reading, romaji, meaning, example, exMeaning, pic.";
+      var res=await s.json(prompt,{cache:false});
+      (Array.isArray(res)?res:[]).forEach(function(r){
+        if(!r||!r.word||!r.meaning) return;
+        var w=clean(r.word); if(seen[w]||taken[w]||!kindOK(kind,w)||got.length>=n) return;
+        var rd=clean(r.reading); if(rd&&!isKanaOnly(rd)) rd="";
+        taken[w]=1;
+        got.push({word:w,reading:rd,romaji:romajiFromCard(w,rd)||clean(r.romaji),meaning:clean(r.meaning),example:clean(r.example),exMeaning:clean(r.exMeaning),pic:clean(r.pic)});
+      });
+    }
+    if(!got.length){ note.textContent="Claude didn't return usable new words. Try again, or change the topic or type." }
+    else{
+      got.forEach(function(g,i){ var c=normalize({id:newId(),created:Date.now()+i,th:pickTheme(),word:g.word,reading:g.reading,romaji:g.romaji,meaning:g.meaning,example:g.example,exMeaning:g.exMeaning,pic:g.pic,pt:1,deck:deck}); cards.push(c); cloudSet(c); out.appendChild(el("span","",c.word)) });
+      saveSeen(); saveLocal(); prefs.deck=deck; savePrefs(); rebuild(false); renderLib();
+      note.textContent="Added "+got.length+" new "+level+" word"+(got.length===1?"":"s")+" to the deck “"+deck+"”"+(got.length<n?" (Claude couldn't find "+(n-got.length)+" more that are new — try another topic).":".");
+      $("genStudy").hidden=false;
+    }
+  }catch(e){ note.textContent="Claude couldn't finish that ("+(e&&e.message||"error")+"). "+(got.length?"":"Nothing was added.") }
+  $("genBtn").disabled=false; $("genProg").hidden=true;
+};
+$("genStudy").onclick=function(){showTab("study")};
+
+$("themeNote").textContent="Card images: "+THEMES.length+" images in "+THEME_SETS.length+" sets. Send more images any time and they are added as the next set. Each card has its own image; use Words > Shuffle card images to re-deal them.";
+$("helpBtn").onclick=function(){$("help").hidden=false};
+$("helpClose").onclick=function(){$("help").hidden=true};
+$("help").addEventListener("click",function(e){if(e.target===$("help"))$("help").hidden=true});
+try{ if(!lsGet("nihongo-seen-help")){ $("help").hidden=false; lsSet("nihongo-seen-help","1") } }catch(e){}
+
+/* ================= tabs ================= */
+function showTab(name){
+  document.querySelectorAll("nav button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===name)});
+  document.querySelectorAll("main section").forEach(function(s){s.classList.toggle("on",s.id===name)});
+  if(name==="study") requestAnimationFrame(function(){slider.scrollTo({left:idx*slider.clientWidth,behavior:"auto"}); fitWord(slider)});
+  if(name==="add"&&!editingId&&!$("form").hidden) setTimeout(function(){$("fWord").focus()},60);
+  if(name==="lib") renderLib();
+  if(name==="pics") renderPics();
+}
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){ if(b.dataset.tab!=="add"&&editingId) resetForm(); showTab(b.dataset.tab) }});
+
+/* ================= image library (IndexedDB; card records are never touched) ================= */
+var idb=null, imgs=new Map(), assign={}, urls=new Map(), picked=new Set(), iq=Promise.resolve();
+var STATKEY="nihongo-stats-v1";
+function stats(){try{return JSON.parse(lsGet(STATKEY))||{}}catch(e){return {}}}
+function day(){return new Date().toLocaleDateString("en-CA")}
+function addStat(k){var s=stats(), d=s[day()]||(s[day()]={known:0,again:0}); d[k?"known":"again"]++; lsSet(STATKEY,JSON.stringify(s))}
+function todayText(){var d=stats()[day()]; return d?", "+(d.known+d.again)+" reviewed today":""}
+function note(t){$("picNote").textContent=t}
+function done(tx){return new Promise(function(ok,no){tx.oncomplete=ok; tx.onabort=tx.onerror=function(){no(tx.error)}})}
+function queue(fn){var r=iq.then(fn); iq=r.catch(function(e){note("Storage failed, nothing was changed: "+(e&&e.name||e))}); return r}
+/* One transaction: deletions and the new map commit together or not at all. */
+async function commit(map,remove){
+  var tx=idb.transaction(["img","meta"],"readwrite");
+  (remove||[]).forEach(function(id){tx.objectStore("img").delete(id)});
+  tx.objectStore("meta").put(map,"assign"); await done(tx); assign=map;
+}
+function fill(map,ids){
+  var n={}, changed=false; ids.forEach(function(i){n[i]=0});
+  cards.forEach(function(c){if(n[map[c.id]]!==undefined) n[map[c.id]]++});
+  shuffleArr(cards.slice()).forEach(function(c){
+    if(n[map[c.id]]!==undefined||!ids.length) return;
+    var min=Infinity; ids.forEach(function(i){min=Math.min(min,n[i])});
+    var best=ids.filter(function(i){return n[i]===min}), i=best[Math.floor(Math.random()*best.length)];
+    map[c.id]=i; n[i]++; changed=true;
+  });
+  return changed;
+}
+function autoAssign(){ if(!idb) return; queue(async function(){var m=Object.assign({},assign); if(fill(m,Array.from(imgs.keys()))){await commit(m); repaint()}}).catch(function(){}) }
+/* Even new deal: unused images first, then swap away any card that drew its old image. */
+function deal(cardIds,ids,old){
+  var used=new Set(cardIds.map(function(c){return old[c]}));
+  var order=shuffleArr(ids.filter(function(i){return !used.has(i)})).concat(shuffleArr(ids.filter(function(i){return used.has(i)})));
+  var pool=shuffleArr(cardIds.map(function(_,k){return order[k%order.length]})), spare=order.slice(cardIds.length);
+  cardIds.forEach(function(c,i){
+    if(pool[i]!==old[c]) return;
+    for(var j=0;j<pool.length;j++) if(pool[j]!==old[c]&&pool[i]!==old[cardIds[j]]){var t=pool[i]; pool[i]=pool[j]; pool[j]=t; return}
+    var k=spare.findIndex(function(x){return x!==old[c]}); if(k>=0) pool[i]=spare.splice(k,1)[0];
+  });
+  var m=Object.assign({},old); cardIds.forEach(function(c,i){m[c]=pool[i]}); return m;
+}
+async function shuffleImages(){
+  var msg;
+  if(!imgs.size){ dealThemes(); rebuild(true); return "Your library is empty, so the built-in images were shuffled." }
+  try{ await queue(async function(){
+    var ids=cards.map(function(c){return c.id}), old=assign, m=deal(ids,Array.from(imgs.keys()),old);
+    await commit(m);
+    var same=ids.filter(function(c){return m[c]===old[c]}).length;
+    msg="Shuffled "+ids.length+" cards."+(same?" "+same+" kept their image; add more images.":"")+(imgs.size<ids.length?" Some images repeat.":"");
+  }) }catch(e){return "Shuffle failed. Your previous images are unchanged."}
+  repaint(); slider.classList.remove("swap"); void slider.offsetWidth; slider.classList.add("swap"); return msg;
+}
+function urlOf(id){var u=urls.get(id); if(!u){u=URL.createObjectURL(imgs.get(id).blob); urls.set(id,u)} return u}
+/* Only the cards near the visible one hold a decoded background. */
+function paint(){
+  var s=slider.children;
+  for(var i=0;i<s.length;i++){
+    var near=Math.abs(i-idx)<=2;
+    s[i].querySelectorAll(".face").forEach(function(f){
+      var c=byId(f.dataset.card); if(!c) return;
+      var id=assign[c.id], mine=imgs.has(id), th=themeFor(c);
+      var v=near?"linear-gradient(rgba(8,9,14,.38),rgba(8,9,14,.62)),url('"+(mine?urlOf(id):th.file)+"')":"";
+      if(f.dataset.bg!==v){f.dataset.bg=v; f.style.backgroundImage=v; f.style.backgroundPosition=mine?"center":th.pos; f.style.setProperty("--acc",th.acc)}
+    });
+  }
+}
+function repaint(){paint()}
+async function initImages(){
+  try{
+    var r=indexedDB.open("nihongo-images",1);
+    r.onupgradeneeded=function(){r.result.createObjectStore("img",{keyPath:"id"}); r.result.createObjectStore("meta")};
+    idb=await new Promise(function(ok,no){r.onsuccess=function(){ok(r.result)}; r.onerror=function(){no(r.error)}});
+    var tx=idb.transaction(["img","meta"]), a=tx.objectStore("img").getAll(), m=tx.objectStore("meta").get("assign");
+    await done(tx); a.result.forEach(function(x){imgs.set(x.id,x)}); assign=m.result||{};
+    if(navigator.storage&&navigator.storage.persist) navigator.storage.persist();
+    autoAssign(); paint(); renderPics();
+  }catch(e){idb=null; note("Image storage isn't available in this browser view.")}
+}
+function scaled(bmp,max){
+  var k=Math.min(1,max/Math.max(bmp.width,bmp.height)), c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(bmp.width*k)); c.height=Math.max(1,Math.round(bmp.height*k)); c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return new Promise(function(ok,no){c.toBlob(function(b){b?ok(b):no(new Error("encode"))},"image/webp",.85)});
+}
+async function hashId(blob){var h=await crypto.subtle.digest("SHA-256",await blob.arrayBuffer()); return "u"+Array.from(new Uint8Array(h).slice(0,12),function(b){return b.toString(16).padStart(2,"0")}).join("")}
+async function upload(files){
+  if(!idb) return note("Image storage isn't available.");
+  var added=0, dup=0, bad=[], full=false; $("upProg").hidden=false;
+  for(var i=0;i<files.length&&!full;i++){
+    var f=files[i]; note("Adding "+(i+1)+" of "+files.length); $("upFill").style.width=(i+1)/files.length*100+"%";
+    try{
+      if(!/^image\/(jpeg|png|webp)$/.test(f.type)) throw 0;
+      var id=await hashId(f); if(imgs.has(id)){dup++; continue}
+      var bmp=await createImageBitmap(f);
+      var rec={id:id,name:f.name,added:Date.now(),blob:Math.max(bmp.width,bmp.height)>1600?await scaled(bmp,1600):f,thumb:await scaled(bmp,240)};
+      bmp.close(); var tx=idb.transaction("img","readwrite"); tx.objectStore("img").put(rec); await done(tx); imgs.set(id,rec); added++;
+    }catch(e){ if(e&&e.name==="QuotaExceededError") full=true; else bad.push(f.name) }
+  }
+  $("upProg").hidden=true; autoAssign(); renderPics();
+  note("Added "+added+" images."+(dup?" "+dup+" already in the library.":"")+(bad.length?" Couldn't read: "+bad.slice(0,5).join(", "):"")+(full?" Storage is full, so the upload stopped.":""));
+}
+function shownPics(){var q=$("picQ").value.trim().toLowerCase(); return Array.from(imgs.values()).filter(function(x){return x.name.toLowerCase().indexOf(q)>=0})}
+var thumbUrls=[];
+function renderPics(){
+  var g=$("grid"); thumbUrls.forEach(URL.revokeObjectURL); thumbUrls=[]; g.textContent="";
+  shownPics().forEach(function(x){
+    var d=el("div","thumb"), im=el("img"), cb=el("input"), u=URL.createObjectURL(x.thumb); thumbUrls.push(u);
+    im.loading="lazy"; im.src=u; im.alt=x.name; cb.type="checkbox"; cb.checked=picked.has(x.id); cb.setAttribute("aria-label","Select "+x.name);
+    cb.onchange=function(){cb.checked?picked.add(x.id):picked.delete(x.id); selUI()};
+    im.onclick=function(){$("view").querySelector("img").src=urlOf(x.id); $("view").hidden=false};
+    d.appendChild(im); d.appendChild(cb); g.appendChild(d);
+  });
+  if(!imgs.size) g.appendChild(el("div","note","No images yet. Upload JPG, PNG or WebP files."));
+  $("upBtn").textContent="Upload images ("+imgs.size+")"; selUI();
+}
+function selUI(){var b=$("selDel"); b.hidden=!picked.size; b.dataset.sure=""; b.textContent="Delete "+picked.size+" selected"}
+$("upBtn").onclick=function(){$("upFile").click()};
+$("upFile").onchange=function(){var f=Array.from(this.files); this.value=""; upload(f)};
+$("mixBtn").onclick=async function(){note(await shuffleImages())};
+$("picQ").oninput=renderPics;
+$("view").onclick=function(){this.hidden=true};
+$("selAll").onclick=function(){shownPics().forEach(function(x){picked.add(x.id)}); renderPics()};
+$("selDel").onclick=async function(){
+  if(!this.dataset.sure){this.dataset.sure="1"; this.textContent="Tap again to permanently delete "+picked.size; return}
+  var gone=Array.from(picked);
+  await queue(async function(){
+    var m=Object.assign({},assign); Object.keys(m).forEach(function(c){if(picked.has(m[c])) delete m[c]});
+    fill(m,Array.from(imgs.keys()).filter(function(i){return !picked.has(i)}));
+    await commit(m,gone);
+    gone.forEach(function(i){imgs.delete(i); URL.revokeObjectURL(urls.get(i)); urls.delete(i)}); picked.clear();
+  });
+  repaint(); renderPics(); note("Deleted "+gone.length+" images. Your words are unchanged.");
+};
+function dataUrl(b){return new Promise(function(ok,no){var r=new FileReader(); r.onload=function(){ok(r.result)}; r.onerror=no; r.readAsDataURL(b)})}
+$("bakBtn").onclick=async function(){
+  try{
+    note("Preparing backup");
+    var parts=[JSON.stringify({app:"nihongo-cards",v:1,cards:cards,seen:Object.keys(seen),prefs:prefs,stats:stats(),assign:assign}).slice(0,-1)+',"images":['], n=0;
+    for(var x of imgs.values()) parts.push((n++?",":"")+JSON.stringify({id:x.id,name:x.name,added:x.added,blob:await dataUrl(x.blob),thumb:await dataUrl(x.thumb)}));
+    var blob=new Blob(parts.concat("]}"),{type:"application/json"}), name="nihongo-cards-full-"+day()+".json";
+    if(window.claude){var d=await claude.use("downloads"); if(!d) throw new Error("downloads unavailable"); await d.save({filename:name,data:blob})}
+    else{var a=el("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click()}
+    note("Backup created with "+cards.length+" words and "+n+" images.");
+  }catch(e){note("Backup was not saved: "+(e.message||e.code||e))}
+};
+$("resBtn").onclick=function(){$("resFile").click()};
+$("resFile").onchange=async function(){
+  var file=this.files[0]; this.value=""; if(!file) return;
+  try{
+    var b=JSON.parse(await file.text()); if(b.app!=="nihongo-cards"||!Array.isArray(b.cards)||!Array.isArray(b.images)) throw new Error("not a Nihongo Cards backup");
+    if(!idb) throw new Error("image storage unavailable");
+    var recs=[];
+    for(var x of b.images) if(!imgs.has(x.id)) recs.push({id:x.id,name:String(x.name),added:x.added,blob:await (await fetch(x.blob)).blob(),thumb:await (await fetch(x.thumb)).blob()});
+    await queue(async function(){
+      var tx=idb.transaction(["img","meta"],"readwrite"), m=Object.assign({},b.assign,assign);
+      recs.forEach(function(r){tx.objectStore("img").put(r)}); tx.objectStore("meta").put(m,"assign"); await done(tx);
+      recs.forEach(function(r){imgs.set(r.id,r)}); assign=m;
+    });
+    /* merge only: add missing words; restore progress onto unreviewed ones */
+    b.cards.forEach(function(o){
+      if(!o||!o.id||!o.word) return; var c=byId(o.id);
+      if(!c){c=normalize(Object.assign({},o)); cards.push(c); cloudSet(c)}
+      else if(!c.box&&!c.due&&(o.box||o.due)){c.box=+o.box||0; c.due=+o.due||0; cloudSet(c)}
+    });
+    lsSet(STATKEY,JSON.stringify(Object.assign({},b.stats,stats()))); (b.seen||[]).forEach(function(w){seen[w]=1});
+    saveSeen(); saveLocal(); rebuild(true); renderLib(); renderPics(); note("Restored. Existing data was kept.");
+  }catch(e){note("Restore failed: "+e.message)}
+};
+
+/* ================= boot ================= */
+loadLocal(); migrateStarter(); saveLocal(); setSync("Saved on this device");
+rebuild(false); renderLib(); initImages();
+window.addEventListener("resize",function(){slider.scrollTo({left:idx*slider.clientWidth,behavior:"auto"}); fitWord(slider)});
+initCloud();
+})();
+</script>
+<script>
+// Progressive Web App support. The existing IndexedDB database is untouched.
+(function(){
+  var installBtn=document.getElementById('installBtn');
+  var deferredPrompt=null;
+  function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
+  if(installBtn){
+    if(!isStandalone() && /iphone|ipad|ipod/i.test(navigator.userAgent)){
+      installBtn.hidden=false; installBtn.textContent='How to install';
+      installBtn.addEventListener('click',function(){alert('To install: tap the Share button in Safari, then choose “Add to Home Screen”.')});
+    }
+    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;installBtn.hidden=false;installBtn.textContent='Install app'});
+    installBtn.addEventListener('click',async function(){
+      if(!deferredPrompt)return;
+      deferredPrompt.prompt();
+      try{await deferredPrompt.userChoice}catch(e){}
+      deferredPrompt=null;installBtn.hidden=true;
+    });
+    window.addEventListener('appinstalled',function(){installBtn.hidden=true});
+    if(isStandalone())installBtn.hidden=true;
+  }
+  if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+    window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(err){console.warn('Offline support unavailable',err)})});
+  }
+})();
+</script>
+</body>
+</html>

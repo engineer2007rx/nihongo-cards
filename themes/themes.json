@@ -1,0 +1,211 @@
+{
+ "sets": [
+  {
+   "set": 1,
+   "images": [
+    {
+     "id": "s1-01",
+     "file": "themes/s1-01.jpg",
+     "pos": "center 18%",
+     "lum": 0.59,
+     "src": 1,
+     "tint": "34,37,37",
+     "acc": "#adebff"
+    },
+    {
+     "id": "s1-02",
+     "file": "themes/s1-02.jpg",
+     "pos": "center 25%",
+     "lum": 0.52,
+     "src": 2,
+     "tint": "35,32,31",
+     "acc": "#ffcdad"
+    },
+    {
+     "id": "s1-03",
+     "file": "themes/s1-03.jpg",
+     "pos": "center 20%",
+     "lum": 0.75,
+     "src": 5,
+     "tint": "44,44,46",
+     "acc": "#adb9ff"
+    },
+    {
+     "id": "s1-04",
+     "file": "themes/s1-04.jpg",
+     "pos": "center 25%",
+     "lum": 0.68,
+     "src": 9,
+     "tint": "43,39,41",
+     "acc": "#ffadc3"
+    },
+    {
+     "id": "s1-05",
+     "file": "themes/s1-05.jpg",
+     "pos": "center 30%",
+     "lum": 0.71,
+     "src": 11,
+     "tint": "47,41,38",
+     "acc": "#ffd1ad"
+    },
+    {
+     "id": "s1-06",
+     "file": "themes/s1-06.jpg",
+     "pos": "center 25%",
+     "lum": 0.69,
+     "src": 12,
+     "tint": "42,40,42",
+     "acc": "#f1adff"
+    },
+    {
+     "id": "s1-07",
+     "file": "themes/s1-07.jpg",
+     "pos": "center 22%",
+     "lum": 0.79,
+     "src": 13,
+     "tint": "49,46,45",
+     "acc": "#ffc0ad"
+    },
+    {
+     "id": "s1-08",
+     "file": "themes/s1-08.jpg",
+     "pos": "center 30%",
+     "lum": 0.59,
+     "src": 15,
+     "tint": "40,34,33",
+     "acc": "#ffadbd"
+    },
+    {
+     "id": "s1-09",
+     "file": "themes/s1-09.jpg",
+     "pos": "center 38%",
+     "lum": 0.47,
+     "src": 16,
+     "tint": "22,33,39",
+     "acc": "#addbff"
+    },
+    {
+     "id": "s1-10",
+     "file": "themes/s1-10.jpg",
+     "pos": "center 20%",
+     "lum": 0.62,
+     "src": 17,
+     "tint": "39,37,38",
+     "acc": "#adcaff"
+    },
+    {
+     "id": "s1-11",
+     "file": "themes/s1-11.jpg",
+     "pos": "center 40%",
+     "lum": 0.62,
+     "src": 18,
+     "tint": "38,39,31",
+     "acc": "#ebffad"
+    },
+    {
+     "id": "s1-12",
+     "file": "themes/s1-12.jpg",
+     "pos": "center 25%",
+     "lum": 0.58,
+     "src": 19,
+     "tint": "40,34,30",
+     "acc": "#ffc1ad"
+    },
+    {
+     "id": "s1-13",
+     "file": "themes/s1-13.jpg",
+     "pos": "center 35%",
+     "lum": 0.45,
+     "src": 20,
+     "tint": "28,30,24",
+     "acc": "#e1ffad"
+    }
+   ]
+  },
+  {
+   "set": 2,
+   "images": [
+    {
+     "id": "s2-01",
+     "file": "themes/s2-01.jpg",
+     "pos": "center 30%",
+     "lum": 0.29,
+     "tint": "26,19,15",
+     "acc": "#ffccad"
+    },
+    {
+     "id": "s2-02",
+     "file": "themes/s2-02.jpg",
+     "pos": "center 50%",
+     "lum": 0.5,
+     "tint": "28,35,21",
+     "acc": "#f4ffad"
+    },
+    {
+     "id": "s2-03",
+     "file": "themes/s2-03.jpg",
+     "pos": "center 35%",
+     "lum": 0.47,
+     "tint": "30,30,29",
+     "acc": "#fdffad"
+    },
+    {
+     "id": "s2-04",
+     "file": "themes/s2-04.jpg",
+     "pos": "center 55%",
+     "lum": 0.31,
+     "tint": "26,21,17",
+     "acc": "#ffdbad"
+    },
+    {
+     "id": "s2-05",
+     "file": "themes/s2-05.jpg",
+     "pos": "center 25%",
+     "lum": 0.66,
+     "tint": "50,36,32",
+     "acc": "#ffc3ad"
+    },
+    {
+     "id": "s2-06",
+     "file": "themes/s2-06.jpg",
+     "pos": "center 25%",
+     "lum": 0.53,
+     "tint": "37,31,32",
+     "acc": "#ffadb5"
+    },
+    {
+     "id": "s2-07",
+     "file": "themes/s2-07.jpg",
+     "pos": "center 30%",
+     "lum": 0.36,
+     "tint": "21,25,27",
+     "acc": "#adecff"
+    },
+    {
+     "id": "s2-08",
+     "file": "themes/s2-08.jpg",
+     "pos": "center 25%",
+     "lum": 0.45,
+     "tint": "37,25,26",
+     "acc": "#ffadb3"
+    },
+    {
+     "id": "s2-09",
+     "file": "themes/s2-09.jpg",
+     "pos": "center 40%",
+     "lum": 0.81,
+     "tint": "47,48,43",
+     "acc": "#faffad"
+    },
+    {
+     "id": "s2-10",
+     "file": "themes/s2-10.jpg",
+     "pos": "center 25%",
+     "lum": 0.5,
+     "tint": "33,31,33",
+     "acc": "#ffaddf"
+    }
+   ]
+  }
+ ]
+}
